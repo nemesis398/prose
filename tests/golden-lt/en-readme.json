@@ -25,10 +25,10 @@
         "line": 4,
         "col": 1,
         "severity": "warning",
-        "rule": "AI-PHRASE",
-        "message": "“It's not just” reads as machine prose. Antithesis padding. State the thing you mean.",
-        "excerpt": "It's not just a pager, it is a full search tool…",
-        "suggestion": ""
+        "rule": "AI-PAIR",
+        "message": "“It's not” … “it is” sets up a contrast to knock it down. Machine prose does this by reflex.",
+        "excerpt": "It's not just a pager, it is a full search…",
+        "suggestion": "state the thing you mean, without the foil"
       },
       {
         "line": 4,
@@ -263,6 +263,15 @@
         "message": "“robust and scalable” reads as machine prose. Paired empty adjectives.",
         "excerpt": "Marrowlog is robust and scalable and a testament to patient work.…",
         "suggestion": ""
+      },
+      {
+        "line": 36,
+        "col": 14,
+        "severity": "warning",
+        "rule": "AI-VOCAB",
+        "message": "3 words of the chatbot vocabulary in one paragraph (robust, testament, delve). Together they read as machine prose.",
+        "excerpt": "Marrowlog is robust and scalable and a testament to p…",
+        "suggestion": "keep the one you mean and say the rest plainly"
       },
       {
         "line": 36,

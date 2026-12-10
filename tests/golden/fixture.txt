@@ -37,6 +37,9 @@ fixture.md
       25:24  error    EM-DASH                em dash in English prose. This character is never correct here.
              The setup runs locally — no data protection agreement need…
              → restructure into a comma, colon, parenthesis or two sentences
+      25:70  warning  AI-PAIR                “It is not” … “it is” sets up a contrast to knock it down. Machine prose does this by reflex.
+             …otection agreement needed at all. It is not
+             → state the thing you mean, without the foil
       27:58  error    EN-DASH-EN             Spaced en dash as a sentence interrupter in English prose.
              …ontainer starts in under a second – which is fast enough
              → restructure into a comma, colon, parenthesis or two sentences
@@ -68,5 +71,5 @@ fixture.md
        52:3  note     EMOJI-LEGEND           🖥️ appears 3× in body text, so it reads as a legend rather than decoration. Left alone.
              - 🖥️ Am Rechner, praktische Übung im L…
              → no action unless you meant it as decoration
-  6 error(s), 16 warning(s), 2 note(s)
+  6 error(s), 17 warning(s), 2 note(s)
 

@@ -25,9 +25,6 @@ Phrase :: struct {
 
 @(rodata)
 AI_PHRASES_EN := [?]Phrase {
-	{"it's not just", "Antithesis padding. State the thing you mean."},
-	{"it is not just", "Antithesis padding. State the thing you mean."},
-	{"this isn't about", "Antithesis padding. Say what it is about."},
 	{"more than just", "Antithesis padding."},
 	{"it's worth noting", "If it is worth noting, note it without the preamble."},
 	{"it is worth noting", "If it is worth noting, note it without the preamble."},
@@ -58,6 +55,24 @@ AI_PHRASES_EN := [?]Phrase {
 	{"robust and scalable", "Paired empty adjectives."},
 	{"powerful and flexible", "Paired empty adjectives."},
 	{"fast and efficient", "Paired empty adjectives."},
+	{"serves as a", "Inflated copula. Write \"is\"."},
+	{"stands as a", "Inflated copula. Write \"is\"."},
+	{"is a testament", "Marketing register."},
+	{"underscores the", "Puffery. Say what it shows."},
+	{"experts say", "Vague attribution. Name the expert or drop it."},
+	{"experts agree", "Vague attribution. Name the experts or drop it."},
+	{"widely regarded", "Vague attribution. Say who regards it so."},
+	{"based on available information", "Chatbot hedge. State what you know."},
+	{"should be treated as", "Hedged instruction. Say what to do."},
+	{"does not by itself", "Hedge padding. Say what it does."},
+	{"rather than merely", "Antithesis padding."},
+	{"less like a", "Contrast framing. Say what it is."},
+	{"every single", "Empty intensifier."},
+	{"what comes next", "Teaser signposting."},
+	{"honest caveat", "Announced honesty. Give the caveat."},
+	{"the single most", "Superlative padding."},
+	{"here's the smoking gun", "Staged reveal. Give the evidence."},
+	{"the one thing you need", "Clickbait register."},
 }
 
 @(rodata)
@@ -71,15 +86,81 @@ AI_PHRASES_DE := [?]Phrase {
 	{"abschließend lässt sich", "Wiederholt nur den Absatz davor."},
 	{"tauchen wir ein", "Wegweiser, den niemand braucht."},
 	{"werfen wir einen blick", "Wegweiser, den niemand braucht."},
-	{"nicht nur, sondern auch", "Antithese als Füllung."},
 	{"spielt eine entscheidende rolle", "Sagt nichts. Nenn die Rolle."},
 	{"spielt eine wichtige rolle", "Sagt nichts. Nenn die Rolle."},
-	{"ein wahrer gamechanger", "Werbesprache."},
+	{"gamechanger", "Werbesprache."},
 	{"revolutioniert", "Werbesprache."},
 	{"nahtlos", "Leere Verstärkung. Sag, was passiert."},
 	{"leistungsstark und flexibel", "Leeres Adjektivpaar."},
 	{"schnell und effizient", "Leeres Adjektivpaar."},
+	{"dient als", "Aufgeblähte Kopula. Schreib \"ist\"."},
+	{"fungiert als", "Aufgeblähte Kopula. Schreib \"ist\"."},
+	{"macht sinn", "Anglizismus. Es ergibt Sinn, oder sag, warum."},
+	{"am ende des tages", "Anglizismus und Floskel."},
+	{"experten sind sich einig", "Vage Quelle. Nenn die Experten oder streich es."},
+	{"studien zeigen", "Vage Quelle. Nenn die Studie."},
+	{"eines ist sicher", "Floskel-Einstieg."},
+	{"unterstreicht die bedeutung", "Aufgeblasen. Sag, was es zeigt."},
+	{"spielt eine zentrale rolle", "Sagt nichts. Nenn die Rolle."},
 }
+
+// What a chat answer says to the person in the chat, which a reader of the
+// pasted text was never part of.
+@(rodata)
+CHAT_RESIDUE_EN := [?]Phrase {
+	{"i hope this helps", "Chat residue. Delete it."},
+	{"let me know if", "Chat residue. Delete it, or keep it only in a real mail."},
+	{"as an ai", "Chat residue. Delete it."},
+	{"as of my last", "Chat residue. Delete it."},
+	{"certainly!", "Chat residue. Delete it."},
+	{"[insert ", "Unfilled template slot. Fill it in."},
+}
+
+@(rodata)
+CHAT_RESIDUE_DE := [?]Phrase {
+	{"ich hoffe, das hilft", "Chat-Rest. Streich ihn."},
+	{"ich hoffe, diese informationen", "Chat-Rest. Streich ihn."},
+	{"möchtest du, dass ich", "Chat-Rest. Streich ihn."},
+	{"möchten sie, dass ich", "Chat-Rest. Streich ihn."},
+	{"als ki-sprachmodell", "Chat-Rest. Streich ihn."},
+	{"[name einfügen]", "Unausgefüllte Vorlage. Füll sie aus."},
+}
+
+// Words a chatbot reaches for. One is a word; three in one paragraph are a
+// pattern. Each is a stem, matched at the start of a word.
+@(rodata)
+AI_VOCAB_EN := [?]string {
+	"delve", "tapestry", "testament", "pivotal", "crucial", "vibrant", "intricate",
+	"meticulous", "showcas", "underscor", "foster", "multifaceted", "garner",
+	"bolster", "enduring", "landscape", "quietly", "steady", "deliberate",
+	"dependable", "seamless", "robust", "leverag", "nestled", "profound", "realm",
+	"embark",
+}
+
+@(rodata)
+AI_VOCAB_DE := [?]string {
+	"eintauch", "facettenreich", "vielfältig", "ganzheitlich", "nahtlos",
+	"maßgeschneidert", "umfassend", "entscheidend", "essenziell", "unverzichtbar",
+	"spannend", "beleucht", "landschaft", "zusammenspiel", "meilenstein",
+	"wegweisend", "bahnbrechend", "unterstreich", "robust", "gamechanger",
+}
+
+// Leftovers of a chat interface in pasted text, matched in the raw text,
+// links and code included.
+@(rodata)
+AI_ARTIFACTS := [?]string {
+	"utm_source=chatgpt.com",
+	"utm_source=openai",
+	"utm_source=copilot.com",
+	"referrer=grok.com",
+	"oaicite",
+	"contentreference[",
+	"turn0search",
+}
+
+// The paragraph distance in words within which an opener and its closer
+// make an AI-PAIR.
+AI_PAIR_MAX_WORDS :: 15
 
 // German connectives that are fine once and grating four times in a row.
 @(rodata)
@@ -905,7 +986,7 @@ rule_phrasing :: proc(r: ^Rules) {
 		for ph in set.list {
 			length := utf8.rune_count_in_string(ph.text)
 			for p := 0; p < len(lowered); {
-				if literal_at(lowered, p, ph.text) < 0 {
+				if phrase_at(lowered, p, ph.text) < 0 {
 					p += 1
 					continue
 				}
@@ -924,8 +1005,15 @@ rule_phrasing :: proc(r: ^Rules) {
 	positions, _ := slice.map_keys(hits, a)
 	defer delete(positions, a)
 	slice.sort(positions)
+	// A hit that starts inside the one before it ("a testament to" inside
+	// "is a testament to") is the same tell, reported once.
+	covered := 0
 	for p in positions {
 		h := hits[p]
+		if p < covered {
+			continue
+		}
+		covered = p + h.length
 		strings.builder_reset(&r.msg)
 		strings.write_string(&r.msg, "\u201c")
 		for c in r.src[p:min(p + h.length, n)] {
@@ -963,6 +1051,278 @@ rule_phrasing :: proc(r: ^Rules) {
 			)
 		}
 	}
+
+	rule_pairs(r, lowered)
+	rule_vocab(r, lowered)
+	rule_chat_residue(r, lowered)
+	rule_artifacts(r, lowered)
+	rule_de_in_year(r, lowered)
+}
+
+// phrase_at is literal_at for a phrase that has to start a word: one that
+// begins with a word character does not match in the middle of a word, so
+// "dient als" stays silent in "bedient als".
+@(private = "file")
+phrase_at :: proc(s: []rune, p: int, text: string) -> int {
+	if p > 0 && is_py_word(s[p - 1]) {
+		for c in text {
+			if is_py_word(c) {
+				return -1
+			}
+			break
+		}
+	}
+	return literal_at(s, p, text)
+}
+
+// word_at is phrase_at for a whole word or words: a match that ends in a
+// word character also has to end a word there.
+@(private = "file")
+word_at :: proc(s: []rune, p: int, text: string) -> int {
+	w := phrase_at(s, p, text)
+	if w <= 0 || p + w >= len(s) || !is_py_word(s[p + w - 1]) || !is_py_word(s[p + w]) {
+		return w
+	}
+	return -1
+}
+
+// block_at is the paragraph holding `offset`, or false between paragraphs.
+@(private = "file")
+block_at :: proc(r: ^Rules, offset: int) -> (Block, bool) {
+	for b in r.blocks {
+		if b.start <= offset && offset < b.end {
+			return b, true
+		}
+	}
+	return {}, false
+}
+
+// rule_pairs finds the split contrast line: an opener such as "it's not" or
+// "nicht nur" and its closer in one sentence, at most AI_PAIR_MAX_WORDS
+// words after it. A bare "nicht X, sondern Y" is ordinary German and has no
+// opener here.
+@(private = "file")
+rule_pairs :: proc(r: ^Rules, lowered: []rune) {
+	Pair :: struct {
+		lang, opener: string,
+		closers:      []string,
+	}
+	en_but := [?]string{"but"}
+	en_it := [?]string{"it's", "it is"}
+	de_sondern := [?]string{"sondern"}
+	pairs := [?]Pair {
+		{"en", "not only", en_but[:]},
+		{"en", "it's not", en_it[:]},
+		{"en", "it is not", en_it[:]},
+		{"en", "this isn't", en_it[:]},
+		{"en", "this is not", en_it[:]},
+		{"de", "nicht nur", de_sondern[:]},
+		{"de", "es geht nicht", de_sondern[:]},
+	}
+	n := len(lowered)
+	for p := 0; p < n; p += 1 {
+		if r.m.is_markup[p] || (p > 0 && is_py_word(lowered[p - 1])) {
+			continue
+		}
+		for pair in pairs {
+			w := word_at(lowered, p, pair.opener)
+			if w < 0 {
+				continue
+			}
+			b, ok := block_at(r, p)
+			if !ok || b.lang != pair.lang {
+				continue
+			}
+			at, cw := closer_follows(r, lowered, p + w, b.end, pair.closers)
+			if at < 0 {
+				continue
+			}
+			strings.builder_reset(&r.msg)
+			strings.write_string(&r.msg, "\u201c")
+			for c in r.src[p:p + w] {
+				strings.write_rune(&r.msg, c)
+			}
+			strings.write_string(&r.msg, "\u201d \u2026 \u201c")
+			for c in r.src[at:at + cw] {
+				strings.write_rune(&r.msg, c)
+			}
+			strings.write_string(&r.msg, "\u201d sets up a contrast to knock it down. Machine prose does this by reflex.")
+			add(r, p, .Warning, "AI-PAIR", strings.to_string(r.msg), "state the thing you mean, without the foil", w)
+			p += w - 1
+			break
+		}
+	}
+}
+
+// closer_follows finds the first of `closers` that starts one of the next
+// AI_PAIR_MAX_WORDS words from `from`, before the sentence or the paragraph
+// ends at `end`, and returns its offset and length, or -1.
+@(private = "file")
+closer_follows :: proc(r: ^Rules, lowered: []rune, from, end: int, closers: []string) -> (at, length: int) {
+	words := 0
+	for q in from ..< end {
+		c := lowered[q]
+		if r.m.is_markup[q] {
+			continue
+		}
+		if c == '.' || c == '!' || c == '?' {
+			return -1, 0
+		}
+		if !is_py_word(c) || is_py_word(lowered[q - 1]) || lowered[q - 1] == '\'' {
+			continue
+		}
+		words += 1
+		if words > AI_PAIR_MAX_WORDS {
+			return -1, 0
+		}
+		for cl in closers {
+			if w := word_at(lowered, q, cl); w >= 0 {
+				return q, w
+			}
+		}
+	}
+	return -1, 0
+}
+
+// rule_vocab flags a paragraph that holds three or more stems of its
+// language's list, once, at the first of them.
+@(private = "file")
+rule_vocab :: proc(r: ^Rules, lowered: []rune) {
+	Stem :: struct {
+		at:   int,
+		stem: string,
+	}
+	found := make([dynamic]Stem, r.allocator)
+	defer delete(found)
+	for b in r.blocks {
+		clear(&found)
+		list := AI_VOCAB_DE[:] if b.lang == "de" else AI_VOCAB_EN[:]
+		for stem in list {
+			for q in b.start ..< b.end {
+				if !r.m.is_markup[q] && (q == 0 || !is_py_word(lowered[q - 1])) && literal_at(lowered, q, stem) >= 0 {
+					append(&found, Stem{q, stem})
+					break
+				}
+			}
+		}
+		if len(found) < 3 {
+			continue
+		}
+		slice.sort_by(found[:], proc(a, b: Stem) -> bool {return a.at < b.at})
+		strings.builder_reset(&r.msg)
+		fmt.sbprintf(&r.msg, "%d words of the chatbot vocabulary in one paragraph (", len(found))
+		for s, i in found {
+			if i > 0 {
+				strings.write_string(&r.msg, ", ")
+			}
+			strings.write_string(&r.msg, s.stem)
+		}
+		strings.write_string(&r.msg, "). Together they read as machine prose.")
+		add(
+			r,
+			found[0].at,
+			.Warning,
+			"AI-VOCAB",
+			strings.to_string(r.msg),
+			"keep the one you mean and say the rest plainly",
+			utf8.rune_count_in_string(found[0].stem),
+		)
+	}
+}
+
+// rule_chat_residue flags what a chat answer says to the person in the chat.
+@(private = "file")
+rule_chat_residue :: proc(r: ^Rules, lowered: []rune) {
+	n := len(lowered)
+	for p in 0 ..< n {
+		if r.m.is_markup[p] {
+			continue
+		}
+		lang := ""
+		for set in ([?]struct {
+				lang: string,
+				list: []Phrase,
+			}{{"en", CHAT_RESIDUE_EN[:]}, {"de", CHAT_RESIDUE_DE[:]}}) {
+			for ph in set.list {
+				w := word_at(lowered, p, ph.text)
+				if w < 0 {
+					continue
+				}
+				if lang == "" {
+					lang = lang_at(r, p)
+				}
+				if lang != set.lang {
+					continue
+				}
+				strings.builder_reset(&r.msg)
+				strings.write_string(&r.msg, "\u201c")
+				for c in r.src[p:p + w] {
+					strings.write_rune(&r.msg, c)
+				}
+				fmt.sbprintf(&r.msg, "\u201d is left over from a chat. %s", ph.why)
+				add(r, p, .Warning, "CHAT-RESIDUE", strings.to_string(r.msg), "delete it", w)
+			}
+		}
+	}
+}
+
+// rule_artifacts flags the tracking parameters and citation markers a
+// chatbot leaves in text copied out of it. It reads the raw text, links and
+// code included, since that is where they hide.
+@(private = "file")
+rule_artifacts :: proc(r: ^Rules, lowered: []rune) {
+	for p in 0 ..< len(lowered) {
+		for a in AI_ARTIFACTS {
+			if w := literal_at(lowered, p, a); w >= 0 {
+				add(
+					r,
+					p,
+					.Error,
+					"AI-ARTIFACT",
+					msgf(r, "\u201c%s\u201d is a chatbot artifact. The text was pasted from a chat.", a),
+					"remove the tracking parameter or citation marker",
+					w,
+				)
+			}
+		}
+	}
+}
+
+// rule_de_in_year flags "in 2025" in German prose, an English construction.
+@(private = "file")
+rule_de_in_year :: proc(r: ^Rules, lowered: []rune) {
+	n := len(lowered)
+	for p in 0 ..< n {
+		if r.m.is_markup[p] || word_at(lowered, p, "in") < 0 {
+			continue
+		}
+		q := p + 2
+		for q < n && is_py_space(lowered[q]) {
+			q += 1
+		}
+		if q == p + 2 || q + 4 > n || r.m.is_markup[q] {
+			continue
+		}
+		y := lowered[q:q + 4]
+		century := (y[0] == '1' && y[1] == '9') || (y[0] == '2' && y[1] == '0')
+		if !century || !('0' <= y[2] && y[2] <= '9') || !('0' <= y[3] && y[3] <= '9') || !word_boundary(lowered, q + 4) {
+			continue
+		}
+		if lang_at(r, p) != "de" {
+			continue
+		}
+		year := utf8.runes_to_string(r.src[q:q + 4], r.allocator)
+		defer delete(year, r.allocator)
+		add(
+			r,
+			p,
+			.Warning,
+			"DE-IN-YEAR",
+			msgf(r, "\u201cin %s\u201d is English syntax in German prose.", year),
+			sugf(r, "im Jahr %s, or just %s", year, year),
+			q + 4 - p,
+		)
+	}
 }
 
 // py_lower lowercases `src` as far as Python's `str.lower()` matters to the
@@ -989,6 +1349,9 @@ py_lower :: proc(src: []rune, allocator := context.allocator) -> []rune {
 			append(&out, 'k')
 		case '\u0130':
 			append(&out, 'i')
+		case '\u2019':
+			// The typographic apostrophe matches like the plain one.
+			append(&out, '\'')
 		case:
 			append(&out, c)
 		}

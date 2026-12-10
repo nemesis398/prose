@@ -30,6 +30,7 @@ MUST_FIRE := [?]string {
 	"QUOTE-MIX",
 	"AI-PHRASE",
 	"DE-GLUE",
+	"AI-PAIR",
 }
 
 // A rule that must not fire on any excerpt holding `needle`.
@@ -51,7 +52,7 @@ MUST_NOT_FIRE := [?]Silent {
 
 @(test)
 every_rule_fires_on_the_fixture :: proc(t: ^testing.T) {
-	testing.expect_value(t, len(MUST_FIRE), 17)
+	testing.expect_value(t, len(MUST_FIRE), 18)
 	path := strings.concatenate({#directory, "corpus/fixture.md"})
 	defer delete(path)
 	data, rerr := os.read_entire_file(path, context.allocator)
@@ -420,5 +421,141 @@ a_keycap_in_body_text_is_an_emoji_in_body_text :: proc(t: ^testing.T) {
 			}
 		}
 		testing.expectf(t, hits == 1, "case %d: %d EMOJI-BODY findings, want 1", i, hits)
+	}
+}
+
+// One behavior of a phrase rule: `text` checked in `lang` gives `hits`
+// findings of `rule`, the first at column `col` (0: any) with `sev`.
+@(private = "file")
+Rule_Case :: struct {
+	lang, text, rule: string,
+	hits, col:        int,
+	sev:              prose.Severity,
+}
+
+// odinfmt: disable
+@(rodata, private = "file")
+RULE_CASES := [?]Rule_Case {
+	{"en", "It’s not just a tool, it’s a teammate.", "AI-PAIR", 1, 1, .Warning},
+	{"en", "It’s not just a tool, it’s a teammate.", "AI-PHRASE", 0, 0, .Warning},
+	{"en", "This is not about speed, it is about trust.", "AI-PAIR", 1, 1, .Warning},
+	{"en", "Not only is it fast, but it is cheap.", "AI-PAIR", 1, 1, .Warning},
+	{"en", "It is not ready. It is late.", "AI-PAIR", 0, 0, .Warning},
+	{"en", "Not only one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen but.", "AI-PAIR", 0, 0, .Warning},
+	{"en", "Not only one two three four five six seven eight nine ten eleven twelve thirteen fourteen but.", "AI-PAIR", 1, 1, .Warning},
+	{"de", "Das ist nicht nur schnell, sondern auch billig.", "AI-PAIR", 1, 9, .Warning},
+	{"de", "Das ist nicht schnell. Sondern billig.", "AI-PAIR", 0, 0, .Warning},
+	{"de", "Er kam nicht, sondern blieb.", "AI-PAIR", 0, 0, .Warning},
+	{"de", "Es geht nicht um Geld, sondern um Zeit.", "AI-PAIR", 1, 1, .Warning},
+	{"en", "The pivotal moment had a vibrant tapestry of ideas.", "AI-VOCAB", 1, 5, .Warning},
+	{"en", "A pivotal moment.\n\nA vibrant scene.\n\nA rich tapestry.", "AI-VOCAB", 0, 0, .Warning},
+	{"en", "An unpivotal, nonvibrant retapestry.", "AI-VOCAB", 0, 0, .Warning},
+	{"de", "Ein umfassendes, nahtloses und wegweisendes Zusammenspiel.", "AI-VOCAB", 1, 5, .Warning},
+	{"en", "Let me know if you need anything.", "CHAT-RESIDUE", 1, 1, .Warning},
+	{"en", "Certainly! Here is the plan.", "CHAT-RESIDUE", 1, 1, .Warning},
+	{"de", "Ich hoffe, das hilft dir weiter.", "CHAT-RESIDUE", 1, 1, .Warning},
+	{"en", "We met as an aide would.", "CHAT-RESIDUE", 0, 0, .Warning},
+	{"en", "[link](https://x.org/?utm_source=chatgpt.com)", "AI-ARTIFACT", 1, 23, .Error},
+	{"en", "See `turn0search3` here.", "AI-ARTIFACT", 1, 6, .Error},
+	{"de", "Das passierte in 2025.", "DE-IN-YEAR", 1, 15, .Warning},
+	{"de", "In 1999 war alles anders.", "DE-IN-YEAR", 1, 1, .Warning},
+	{"en", "It happened in 2025.", "DE-IN-YEAR", 0, 0, .Warning},
+	{"de", "Das steht in 20250 Zeilen und in 2025er Modellen.", "DE-IN-YEAR", 0, 0, .Warning},
+	{"de", "Das passierte `in 2025`.", "DE-IN-YEAR", 0, 0, .Warning},
+	{"en", "`It's not just a tool, it's a teammate.`", "AI-PAIR", 0, 0, .Warning},
+	{"en", "A `pivotal` and `vibrant` `tapestry`.", "AI-VOCAB", 0, 0, .Warning},
+	{"de", "Das Tool bedient als Erstes die Kunden.", "AI-PHRASE", 0, 0, .Warning},
+	{"en", "It’s worth noting that it works.", "AI-PHRASE", 1, 1, .Warning},
+	{"en", "Here’s the smoking gun.", "AI-PHRASE", 1, 1, .Warning},
+	// A German paragraph that quotes English, and the reverse.
+	{"auto", "Die Datei serves as a cache. Wir haben das so gebaut, weil es schneller ist und die Kollegen damit gut zurechtkommen.", "AI-PHRASE", 0, 0, .Warning},
+	{"auto", "The German docs say the file dient als cache, and we left it that way because the team knows it well.", "AI-PHRASE", 0, 0, .Warning},
+	{"auto", "Die Datei sagt let me know if, und wir haben das so gelassen, weil die Kollegen damit gut zurechtkommen.", "CHAT-RESIDUE", 0, 0, .Warning},
+	{"auto", "We moved in 2025 and the team says it went well, because the plan was good.", "DE-IN-YEAR", 0, 0, .Warning},
+}
+// odinfmt: enable
+
+@(test)
+phrase_rules_fire_where_they_should :: proc(t: ^testing.T) {
+	for c, i in RULE_CASES {
+		result, err := prose.check_text(c.text, {lang = c.lang})
+		defer prose.file_result_destroy(&result)
+		testing.expect_value(t, err.message, "")
+		hits, first := 0, -1
+		for f, j in result.findings {
+			if f.rule == c.rule {
+				hits += 1
+				if first < 0 {
+					first = j
+				}
+			}
+		}
+		if !testing.expectf(t, hits == c.hits, "case %d (%q): %d %s findings, want %d", i, c.text, hits, c.rule, c.hits) {
+			continue
+		}
+		if first >= 0 {
+			f := result.findings[first]
+			testing.expectf(t, c.col == 0 || f.col == c.col, "case %d: %s at column %d, want %d", i, c.rule, f.col, c.col)
+			testing.expectf(t, f.severity == c.sev, "case %d: %s is %v, want %v", i, c.rule, f.severity, c.sev)
+		}
+	}
+}
+
+@(test)
+ai_vocab_names_the_stems_it_found :: proc(t: ^testing.T) {
+	result, err := prose.check_text("The pivotal moment had a vibrant tapestry of ideas.", {lang = "en"})
+	defer prose.file_result_destroy(&result)
+	testing.expect_value(t, err.message, "")
+	for f in result.findings {
+		if f.rule == "AI-VOCAB" {
+			for stem in ([?]string{"pivotal", "vibrant", "tapestry"}) {
+				testing.expectf(t, strings.contains(f.message, stem), "message %q lacks %q", f.message, stem)
+			}
+			return
+		}
+	}
+	testing.expect(t, false, "no AI-VOCAB finding")
+}
+
+// Every phrase fires in its own language and stays silent in inline code.
+@(test)
+phrases_fire_in_prose_and_not_in_inline_code :: proc(t: ^testing.T) {
+	Set :: struct {
+		lang, rule: string,
+		texts:      []string,
+	}
+	en, de, en_chat, de_chat: [dynamic]string
+	defer delete(en)
+	defer delete(de)
+	defer delete(en_chat)
+	defer delete(de_chat)
+	for ph in prose.AI_PHRASES_EN {append(&en, ph.text)}
+	for ph in prose.AI_PHRASES_DE {append(&de, ph.text)}
+	for ph in prose.CHAT_RESIDUE_EN {append(&en_chat, ph.text)}
+	for ph in prose.CHAT_RESIDUE_DE {append(&de_chat, ph.text)}
+	sets := [?]Set{{"en", "AI-PHRASE", en[:]}, {"de", "AI-PHRASE", de[:]}, {"en", "CHAT-RESIDUE", en_chat[:]}, {"de", "CHAT-RESIDUE", de_chat[:]}}
+	for s in sets {
+		for text in s.texts {
+			for wrap in ([?]bool{false, true}) {
+				src := fmt.aprintf("Wir sagen `%s` hier.", text) if wrap else fmt.aprintf("Wir sagen %s hier.", text)
+				defer delete(src)
+				result, err := prose.check_text(src, {lang = s.lang})
+				defer prose.file_result_destroy(&result)
+				testing.expect_value(t, err.message, "")
+				hits := 0
+				for f in result.findings {
+					switch f.rule {
+					case "AI-PHRASE", "AI-PAIR", "AI-VOCAB", "CHAT-RESIDUE", "DE-IN-YEAR":
+						hits += 1
+						testing.expectf(t, f.rule == s.rule, "%q: unexpected %s", src, f.rule)
+					}
+				}
+				if wrap {
+					testing.expectf(t, hits == 0, "%q: %d findings in inline code", src, hits)
+				} else {
+					testing.expectf(t, hits >= 1, "%q: no %s", src, s.rule)
+				}
+			}
+		}
 	}
 }

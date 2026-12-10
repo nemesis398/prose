@@ -121,6 +121,15 @@
         "suggestion": "restructure into a comma, colon, parenthesis or two sentences"
       },
       {
+        "line": 25,
+        "col": 70,
+        "severity": "warning",
+        "rule": "AI-PAIR",
+        "message": "“It is not” … “it is” sets up a contrast to knock it down. Machine prose does this by reflex.",
+        "excerpt": "…otection agreement needed at all. It is not",
+        "suggestion": "state the thing you mean, without the foil"
+      },
+      {
         "line": 27,
         "col": 58,
         "severity": "error",
