@@ -43,6 +43,7 @@ Line_Kind :: enum {
 	Item,
 	Table,
 	Code,
+	Quote,
 	Text,
 }
 
@@ -72,7 +73,9 @@ rule_style :: proc(r: ^Rules) {
 
 // style_lines classifies every line of the source. A line inside a code
 // block is code, whatever it looks like, and so is one with no letter or
-// digit outside markup (a fence, a rule, frontmatter, a bare URL).
+// digit outside markup (a fence, a rule, frontmatter, a bare URL). A line
+// opening with `>` is a block quote, and a line of text directly above a
+// `===` or `---` underline is a heading.
 @(private = "file")
 style_lines :: proc(r: ^Rules) -> []Style_Line {
 	src := r.src
@@ -107,6 +110,10 @@ style_lines :: proc(r: ^Rules) -> []Style_Line {
 			lines[k].kind = .Table
 			continue
 		}
+		if src[i] == '>' {
+			lines[k].kind = .Quote
+			continue
+		}
 		if c := item_content(src, i, le); c >= 0 {
 			lines[k].kind = .Item
 			lines[k].content = c
@@ -120,7 +127,28 @@ style_lines :: proc(r: ^Rules) -> []Style_Line {
 			}
 		}
 	}
+	for k in 1 ..< len(lines) {
+		if lines[k - 1].kind == .Text && setext_underline(src, lines[k]) {
+			lines[k - 1].kind = .Heading
+			lines[k - 1].content = lines[k - 1].start + lines[k - 1].indent
+		}
+	}
 	return lines
+}
+
+// setext_underline is true when the line is a run of `=` or of `-`, at most
+// three blanks in, with nothing but blanks after it.
+@(private = "file")
+setext_underline :: proc(src: []rune, l: Style_Line) -> bool {
+	i := l.start + l.indent
+	if l.indent > 3 || i >= l.end || (src[i] != '=' && src[i] != '-') {
+		return false
+	}
+	mark := src[i]
+	for i < l.end && src[i] == mark {
+		i += 1
+	}
+	return skip_blanks(src, i, l.end) == l.end
 }
 
 @(private = "file")
@@ -193,7 +221,7 @@ rule_sentence_uniform :: proc(r: ^Rules, lines: []Style_Line) {
 		case .Heading:
 			flush(&counts, &words)
 			in_list = false
-		case .Table, .Code:
+		case .Table, .Code, .Quote:
 			flush(&counts, &words)
 		case .Text:
 			if in_list && (l.indent > 0 || !after_blank) {
@@ -201,6 +229,7 @@ rule_sentence_uniform :: proc(r: ^Rules, lines: []Style_Line) {
 			}
 			in_list = false
 			in_token, has_alnum, ends := false, false, false
+			token := l.start
 			for i in l.start ..= l.end {
 				if i == l.end || is_py_space(src[i]) {
 					if in_token && has_alnum {
@@ -214,7 +243,7 @@ rule_sentence_uniform :: proc(r: ^Rules, lines: []Style_Line) {
 				}
 				c := src[i]
 				if !in_token {
-					in_token, has_alnum = true, false
+					in_token, has_alnum, token = true, false, i
 				}
 				if unicode.is_letter(c) || unicode.is_digit(c) {
 					has_alnum = true
@@ -227,7 +256,7 @@ rule_sentence_uniform :: proc(r: ^Rules, lines: []Style_Line) {
 					for j < l.end && (r.m.is_markup[j] || is_closer(src[j])) {
 						j += 1
 					}
-					ends = j == l.end || is_py_space(src[j])
+					ends = (j == l.end || is_py_space(src[j])) && !(c == '.' && abbreviated(src, token, i))
 				}
 			}
 		}
@@ -272,6 +301,39 @@ rule_sentence_uniform :: proc(r: ^Rules, lines: []Style_Line) {
 		),
 		"vary the length: a few short sentences, a few long ones",
 	)
+}
+
+// The abbreviations whose period ends no sentence, lower-case and without
+// their periods. Those of single letters (`e.g.`, `z. B.`, `d. h.`) need no
+// entry: a period after a single letter never ends a sentence.
+@(private = "file", rodata)
+ABBREVIATIONS := [?]string{"dr", "mr", "mrs", "ms", "prof", "st", "nr", "bzw", "usw", "ca", "etc", "vs"}
+
+// abbreviated is true when the period at `dot` closes a single letter or a
+// known abbreviation: the letters right before it, back to the token start
+// at `token` or to a non-letter.
+@(private = "file")
+abbreviated :: proc(src: []rune, token, dot: int) -> bool {
+	k := dot
+	for k > token && unicode.is_letter(src[k - 1]) {
+		k -= 1
+	}
+	n := dot - k
+	if n == 1 {
+		return true
+	}
+	outer: for a in ABBREVIATIONS {
+		if len(a) != n {
+			continue
+		}
+		for c, j in a {
+			if unicode.to_lower(src[k + j]) != c {
+				continue outer
+			}
+		}
+		return true
+	}
+	return false
 }
 
 // is_closer is a mark that may stand between the end of a sentence and the
@@ -333,8 +395,8 @@ rule_list_labels :: proc(r: ^Rules, lines: []Style_Line) {
 			}
 		case .Heading, .Table:
 			close(r, &stack, 0)
-		case .Code, .Text:
-			if l.indent == 0 && (l.kind == .Code || after_blank) {
+		case .Code, .Quote, .Text:
+			if l.indent == 0 && (l.kind != .Text || after_blank) {
 				close(r, &stack, 0)
 			} else if after_blank {
 				close(r, &stack, l.indent)
@@ -395,11 +457,19 @@ rule_de_heading_case :: proc(r: ^Rules, lines: []Style_Line) {
 			for b > a && !unicode.is_letter(src[b - 1]) {
 				b -= 1
 			}
+			opens_phrase := false
+			for k in (lo if a == b else b) ..< hi {
+				switch src[k] {
+				case ':', '.', '!', '?':
+					opens_phrase = true
+				}
+			}
 			if a == b {
 				switch src[lo] {
 				case '-', '–', '—', '|', '/':
 					exempt = true
 				}
+				exempt = exempt || opens_phrase
 				continue
 			}
 			if !exempt && !r.m.is_markup[a] {
@@ -426,13 +496,7 @@ rule_de_heading_case :: proc(r: ^Rules, lines: []Style_Line) {
 					}
 				}
 			}
-			exempt = false
-			for k in b ..< hi {
-				switch src[k] {
-				case ':', '.', '!', '?':
-					exempt = true
-				}
-			}
+			exempt = opens_phrase
 		}
 	}
 }

@@ -8,7 +8,7 @@
         "col": 1,
         "severity": "note",
         "rule": "STYLE-SENTENCE-UNIFORM",
-        "message": "29 sentences average 10.1 words, with a coefficient of variation of 0.36 and 76 % of them 8 to 20 words long. Prose this even in length reads as machine rhythm.",
+        "message": "28 sentences average 10.4 words, with a coefficient of variation of 0.32 and 82 % of them 8 to 20 words long. Prose this even in length reads as machine rhythm.",
         "excerpt": "Das Analytics-Tool läuft lokal — da…",
         "suggestion": "vary the length: a few short sentences, a few long ones"
       },

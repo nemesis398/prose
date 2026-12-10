@@ -5,6 +5,15 @@
     "findings": [
       {
         "line": 3,
+        "col": 1,
+        "severity": "note",
+        "rule": "STYLE-SENTENCE-UNIFORM",
+        "message": "19 sentences average 10.5 words, with a coefficient of variation of 0.31 and 84 % of them 8 to 20 words long. Prose this even in length reads as machine rhythm.",
+        "excerpt": "Die Bäckerei am Marktplatz plant ei…",
+        "suggestion": "vary the length: a few short sentences, a few long ones"
+      },
+      {
+        "line": 3,
         "col": 54,
         "severity": "warning",
         "rule": "EN-DASH-BUDGET",

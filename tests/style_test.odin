@@ -100,6 +100,44 @@ uniform_sentences_are_a_note_once_per_document :: proc(t: ^testing.T) {
 	}
 }
 
+// Six sentences of 8 to 20 words, each with abbreviations whose periods do
+// not end it. Split at those periods they would be 22 sentences.
+@(private = "file")
+ABBREVIATED :: "The new results were checked last week by Dr. Smith and the whole team before the board met. " +
+	"Prof. White asked for a second review of the numbers, e.g. the costs of the new server. " +
+	"Wir prüfen z. B. die Kosten der neuen Server und die Laufzeit der alten Verträge im Team. " +
+	"The meeting with Mr. Jones and Mrs. Brown moved to the office on St. James Street in May. " +
+	"The budget, i.e. the money for the year, stays the same as last year vs. the old plan. " +
+	"Die Liste nennt u. a. Raum Nr. 4 bzw. Raum Nr. 5, d. h. ca. zehn Plätze usw. im Haus."
+
+@(test)
+abbreviations_quotes_and_setext_headings_are_no_sentences :: proc(t: ^testing.T) {
+	ten := [6]int{10, 10, 10, 10, 10, 10}
+	plain := sentences_of(ten[:])
+	defer delete(plain)
+	twelve := strings.concatenate({ABBREVIATED, " ", plain, "\n"})
+	defer delete(twelve)
+	quote := repeated("> The team moved the files to the new server today.", 12)
+	defer delete(quote)
+	equals := repeated("The team moved the files to the new server today.\n===\n", 12)
+	defer delete(equals)
+	dashes := repeated("The team moved the files to the new server today.\n---\n", 12)
+	defer delete(dashes)
+
+	cases := [?]Style_Case {
+		{"six sentences with abbreviations", "en", ABBREVIATED + "\n", "STYLE-SENTENCE-UNIFORM", 0, 0, 0},
+		{"twelve sentences, six with abbreviations", "en", twelve, "STYLE-SENTENCE-UNIFORM", 1, 1, 1},
+		{"a block quote", "en", quote, "STYLE-SENTENCE-UNIFORM", 0, 0, 0},
+		{"setext headings with ===", "en", equals, "STYLE-SENTENCE-UNIFORM", 0, 0, 0},
+		{"setext headings with ---", "en", dashes, "STYLE-SENTENCE-UNIFORM", 0, 0, 0},
+	}
+	run_style_cases(t, cases[:])
+
+	_, message := rule_hits(t, twelve, "en", "STYLE-SENTENCE-UNIFORM")
+	defer delete(message)
+	testing.expectf(t, strings.contains(message, "12 sentences"), "message %q does not count 12 sentences", message)
+}
+
 @(test)
 label_lists_and_german_title_case_are_notes :: proc(t: ^testing.T) {
 	cases := [?]Style_Case {
@@ -114,6 +152,9 @@ label_lists_and_german_title_case_are_notes :: proc(t: ^testing.T) {
 		{"function word", "de", "## Die 5 Besten Tipps Für Mehr Zeit\n", "DE-HEADING-CASE", 1, 1, 23},
 		{"after a colon", "de", "## Fazit: Die Lösung\n", "DE-HEADING-CASE", 0, 0, 0},
 		{"proper name", "de", "## Die Deutsche Bahn im Test\n", "DE-HEADING-CASE", 0, 0, 0},
+		{"after a number and a colon", "de", "## Schritt 3: Der Aufbau\n", "DE-HEADING-CASE", 0, 0, 0},
+		{"after a chapter number", "de", "## Kapitel 2: Die Lösung\n", "DE-HEADING-CASE", 0, 0, 0},
+		{"after a numbered step", "de", "## Kapitel 2. Der Anfang\n", "DE-HEADING-CASE", 0, 0, 0},
 		{"once per heading", "de", "## Tipps Für Zeit Und Geld\n", "DE-HEADING-CASE", 1, 1, 10},
 		{"English heading", "auto", "## Tips For More Time\n\nThis note collects the tips the team gathered for the week and keeps them short.\n", "DE-HEADING-CASE", 0, 0, 0},
 		{"German heading, auto", "auto", "## Tipps Für Mehr Zeit\n\nDiese Notiz sammelt die Tipps, die wir im Team für die Woche gesammelt haben.\n", "DE-HEADING-CASE", 1, 1, 10},
