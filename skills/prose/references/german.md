@@ -214,8 +214,8 @@ unreported.
 expert or the study, or drop the claim.
 
 **Unverbindliche Adjektive.** `umfangreich`, `leistungsstark`, `nahtlos`,
-`vielfältig`. Replace with the number. Three such words in one paragraph are
-what `AI-VOCAB` counts.
+`vielfältig`. Replace with the number. A single one gives no finding. Three
+different ones in one paragraph are what `AI-VOCAB` reports.
 
 **Synonymwechsel.** `das Tool … die Anwendung … die Lösung`. School teaches
 synonym rotation as good style in the Aufsatz, which makes it hard to unlearn.

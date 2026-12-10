@@ -19,8 +19,8 @@ Python.
 
 The Odin checker is a port of a Python checker, the reference. Up to commit
 `87d4fa6`, every golden, recording and mask file was produced by running the
-reference, and the port had to reproduce them exactly. From the branch
-`feat/ai-tells` on, a deliberate change of checker behavior rewrites
+reference, and the port had to reproduce them exactly. After `87d4fa6`, a
+deliberate change of checker behavior rewrites
 `golden/` and `golden-lt/` from the Odin checker itself (see Regenerating).
 `lt-recordings/` and `mask/` still come from the reference. The goldens are
 the expected values, so a change to one is a change of behavior and needs a

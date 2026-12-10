@@ -198,8 +198,9 @@ and a rule that fires on `Proxmox Backup Server` would be worse than no rule.
 
 ## Voice
 
-The checker measures some of this and enforces none of it, and it is where the
-actual work is. A banned-word list produces text that dodges the words and
+The checker measures some of this, as warnings and notes. A warning fails the
+run only under `--strict`, and a note never does. The rest is judgment, and it
+is where the actual work is. A banned-word list produces text that dodges the words and
 keeps the tic, because the tell is structural.
 
 **Vary sentence length on purpose**, in both directions. Uniform length gives

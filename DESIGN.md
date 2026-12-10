@@ -15,7 +15,7 @@ about German and English both needing to come out correct.
 
 ## Decisions
 
-**One bilingual skill, not two.** The vault mixes languages inside single
+**One skill covers both languages.** The vault mixes languages inside single
 files: today's daily note has English headings over German prose. Two
 language-scoped skills would duplicate most of their content and compete to
 trigger on exactly the files that matter most.
@@ -36,11 +36,11 @@ headings a reader scans for, none in body text. A repeated emoji, or one that
 also labels a heading, is recognized as an intended legend and left alone.
 Published text gets none; "The 2026 tells" below says why.
 
-**Verification is part of the skill, not a suggestion.** The skill is not
+**Verification is part of the skill.** The skill is not
 finished until the checker has run on the saved text and its output has been
 read. Without that it is advice, and advice does not deliver "free of errors".
 
-## Settled from evidence, not preference
+## Settled by evidence from the vault
 
 - American spelling. `organize` 7/0, `behavior` 11/1, `color` 30/3, `center`
   8/0 across the vault. The `analyse` hits are the German noun.

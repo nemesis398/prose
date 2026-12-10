@@ -18,13 +18,15 @@ what make it worth installing.
 - **Bans the em dash** in both languages. English restructures with a comma,
   a colon, a parenthesis, or two sentences. German keeps the spaced en dash
   as the Gedankenstrich, capped at about one per 200 words.
-- **Uses emoji as labels**, one at the start of a heading a reader scans for,
-  matched to the content, and never in body text.
+- **Uses emoji as labels in vault notes**, one at the start of a heading a
+  reader scans for, matched to the content, and never in body text. READMEs,
+  docs and anything published get none.
 - **Writes German to DIN 5008**: `5.000`, `3,5`, `40 %`, `z. B.`, and
   compounds as one word. English is American: `organize`, `color`, `40%`.
-- **Teaches the voice** that no checker can test: varied sentence length,
-  ragged bullets, no sentence that restates the paragraph, the verb before
-  the noun.
+- **Teaches the voice**: varied sentence length, ragged bullets, no sentence
+  that restates the paragraph, the verb before the noun. The checker measures
+  sentence-length uniformity and lists of bold labels, and reports both as
+  notes. The rest of the voice stays judgment.
 - **Checks the result.** `prose-check` masks the Markdown (code, links,
   markup), runs its own rules, detects the language of each paragraph, and
   sends each stretch to LanguageTool under its own language, once you have

@@ -147,9 +147,10 @@ was just said, and a `## Conclusion` on a note that is eight lines long.
 Real observations are uneven, so even bullets read as generated.
 
 **Empty intensifiers.** `seamless`, `robust`, `powerful`, `comprehensive`,
-`crucial`, `vital`, `leverage`, `delve`, `game-changer`, `unlock`. If a
-sentence still works with the word deleted, delete it. One of them is a word;
-three in a paragraph are a pattern, and `AI-VOCAB` reports that.
+`crucial`, `vital`, `leverage`, `delve`. If a sentence still works with the
+word deleted, delete it. One of them is a word, and the checker reports
+nothing for it. Three different ones in a paragraph are a pattern, and
+`AI-VOCAB` reports that.
 
 **Paired adjectives.** `fast and efficient`, `robust and scalable`, `powerful
 and flexible`. Two vague words are not more precise than one.
