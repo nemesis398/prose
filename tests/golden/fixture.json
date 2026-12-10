@@ -130,6 +130,15 @@
         "suggestion": "state the thing you mean, without the foil"
       },
       {
+        "line": 26,
+        "col": 76,
+        "severity": "warning",
+        "rule": "AI-PHRASE",
+        "message": "“It's worth noting” reads as machine prose. If it is worth noting, note it without the preamble.",
+        "excerpt": "…e of how we operate the platform. It's",
+        "suggestion": ""
+      },
+      {
         "line": 27,
         "col": 58,
         "severity": "error",

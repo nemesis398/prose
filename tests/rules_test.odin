@@ -456,7 +456,7 @@ RULE_CASES := [?]Rule_Case {
 	{"de", "Ich hoffe, das hilft dir weiter.", "CHAT-RESIDUE", 1, 1, .Warning},
 	{"en", "We met as an aide would.", "CHAT-RESIDUE", 0, 0, .Warning},
 	{"en", "[link](https://x.org/?utm_source=chatgpt.com)", "AI-ARTIFACT", 1, 23, .Error},
-	{"en", "See `turn0search3` here.", "AI-ARTIFACT", 1, 6, .Error},
+	{"en", "See `turn0search3` here.", "AI-ARTIFACT", 0, 0, .Error},
 	{"de", "Das passierte in 2025.", "DE-IN-YEAR", 1, 15, .Warning},
 	{"de", "In 1999 war alles anders.", "DE-IN-YEAR", 1, 1, .Warning},
 	{"en", "It happened in 2025.", "DE-IN-YEAR", 0, 0, .Warning},
@@ -472,6 +472,34 @@ RULE_CASES := [?]Rule_Case {
 	{"auto", "The German docs say the file dient als cache, and we left it that way because the team knows it well.", "AI-PHRASE", 0, 0, .Warning},
 	{"auto", "Die Datei sagt let me know if, und wir haben das so gelassen, weil die Kollegen damit gut zurechtkommen.", "CHAT-RESIDUE", 0, 0, .Warning},
 	{"auto", "We moved in 2025 and the team says it went well, because the plan was good.", "DE-IN-YEAR", 0, 0, .Warning},
+	// AI-ARTIFACT skips code, still reads links, URLs and HTML, and
+	// reports overlapping tokens once.
+	{"en", "A doc that quotes `oaicite` as an example.", "AI-ARTIFACT", 0, 0, .Error},
+	{"en", "Before.\n\n```\nutm_source=openai\n```\n\nAfter.", "AI-ARTIFACT", 0, 0, .Error},
+	{"en", "[x](https://a.org/?utm_source=chatgpt.com)", "AI-ARTIFACT", 1, 20, .Error},
+	{"en", "See https://a.org/?utm_source=openai now.", "AI-ARTIFACT", 1, 20, .Error},
+	{"en", "A <span data-x=\"oaicite\">b</span> c.", "AI-ARTIFACT", 1, 17, .Error},
+	{"en", "Text :contentReference[oaicite:1] here.", "AI-ARTIFACT", 1, 7, .Error},
+	// A space in a pattern matches a line break inside the paragraph.
+	{"en", "It is\nnot just a tool, it is a teammate.", "AI-PAIR", 1, 1, .Warning},
+	{"de", "Das ist nicht\nnur schnell, sondern auch billig.", "AI-PAIR", 1, 9, .Warning},
+	{"en", "Let me know\nif you need anything.", "CHAT-RESIDUE", 1, 1, .Warning},
+	{"en", "Let me know\n\nif you need anything.", "CHAT-RESIDUE", 0, 0, .Warning},
+	{"en", "It serves as\na buffer.", "AI-PHRASE", 1, 4, .Warning},
+	// A pattern that ends in a letter ends a word, and a hyphen does not.
+	{"en", "It reads less like AI now.", "AI-PHRASE", 0, 0, .Warning},
+	{"en", "It reads less like a tool now.", "AI-PHRASE", 1, 10, .Warning},
+	{"en", "As an AI-powered tool, it sorts mail.", "CHAT-RESIDUE", 0, 0, .Warning},
+	{"en", "As of my last update, the list was short.", "CHAT-RESIDUE", 1, 1, .Warning},
+	{"en", "As of my last visit, the list was short.", "CHAT-RESIDUE", 0, 0, .Warning},
+	// The "it's" closer starts a clause, and one construction is one finding.
+	{"en", "It is not clear whether it is safe.", "AI-PAIR", 0, 0, .Warning},
+	{"en", "It's not possible because it's locked.", "AI-PAIR", 0, 0, .Warning},
+	{"en", "It's not a tool, it's a teammate.", "AI-PAIR", 1, 1, .Warning},
+	{"en", "It is not fast – it is cheap.", "AI-PAIR", 1, 1, .Warning},
+	{"en", "It is not X, it is not Y, it is Z.", "AI-PAIR", 1, 1, .Warning},
+	{"en", "This isn't about speed. It's about trust.", "AI-PHRASE", 1, 1, .Warning},
+	{"en", "This isn't about speed, it's about trust.", "AI-PHRASE", 0, 0, .Warning},
 }
 // odinfmt: enable
 

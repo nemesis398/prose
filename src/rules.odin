@@ -45,6 +45,7 @@ AI_PHRASES_EN := [?]Phrase {
 	{"seamless", "Empty intensifier. Say what actually happens."},
 	{"seamlessly", "Empty intensifier. Say what actually happens."},
 	{"effortless", "Empty intensifier."},
+	{"effortlessly", "Empty intensifier."},
 	{"unlock the", "Marketing register."},
 	{"harness the power", "Marketing register."},
 	{"navigate the complex", "Marketing register."},
@@ -57,6 +58,8 @@ AI_PHRASES_EN := [?]Phrase {
 	{"fast and efficient", "Paired empty adjectives."},
 	{"serves as a", "Inflated copula. Write \"is\"."},
 	{"stands as a", "Inflated copula. Write \"is\"."},
+	{"serves as an", "Inflated copula. Write \"is\"."},
+	{"stands as an", "Inflated copula. Write \"is\"."},
 	{"is a testament", "Marketing register."},
 	{"underscores the", "Puffery. Say what it shows."},
 	{"experts say", "Vague attribution. Name the expert or drop it."},
@@ -67,12 +70,15 @@ AI_PHRASES_EN := [?]Phrase {
 	{"does not by itself", "Hedge padding. Say what it does."},
 	{"rather than merely", "Antithesis padding."},
 	{"less like a", "Contrast framing. Say what it is."},
+	{"less like an", "Contrast framing. Say what it is."},
 	{"every single", "Empty intensifier."},
 	{"what comes next", "Teaser signposting."},
 	{"honest caveat", "Announced honesty. Give the caveat."},
 	{"the single most", "Superlative padding."},
 	{"here's the smoking gun", "Staged reveal. Give the evidence."},
 	{"the one thing you need", "Clickbait register."},
+	{"this isn't about", "Contrast framing. Say what it is about."},
+	{"this is not about", "Contrast framing. Say what it is about."},
 }
 
 @(rodata)
@@ -91,6 +97,11 @@ AI_PHRASES_DE := [?]Phrase {
 	{"gamechanger", "Werbesprache."},
 	{"revolutioniert", "Werbesprache."},
 	{"nahtlos", "Leere Verstärkung. Sag, was passiert."},
+	{"nahtlose", "Leere Verstärkung. Sag, was passiert."},
+	{"nahtlosem", "Leere Verstärkung. Sag, was passiert."},
+	{"nahtlosen", "Leere Verstärkung. Sag, was passiert."},
+	{"nahtloser", "Leere Verstärkung. Sag, was passiert."},
+	{"nahtloses", "Leere Verstärkung. Sag, was passiert."},
 	{"leistungsstark und flexibel", "Leeres Adjektivpaar."},
 	{"schnell und effizient", "Leeres Adjektivpaar."},
 	{"dient als", "Aufgeblähte Kopula. Schreib \"ist\"."},
@@ -111,7 +122,9 @@ CHAT_RESIDUE_EN := [?]Phrase {
 	{"i hope this helps", "Chat residue. Delete it."},
 	{"let me know if", "Chat residue. Delete it, or keep it only in a real mail."},
 	{"as an ai", "Chat residue. Delete it."},
-	{"as of my last", "Chat residue. Delete it."},
+	{"as of my last update", "Chat residue. Delete it."},
+	{"as of my last knowledge", "Chat residue. Delete it."},
+	{"as of my last training", "Chat residue. Delete it."},
 	{"certainly!", "Chat residue. Delete it."},
 	{"[insert ", "Unfilled template slot. Fill it in."},
 }
@@ -984,9 +997,9 @@ rule_phrasing :: proc(r: ^Rules) {
 	sets := [?]Phrases{{"en", AI_PHRASES_EN[:]}, {"de", AI_PHRASES_DE[:]}}
 	for set in sets {
 		for ph in set.list {
-			length := utf8.rune_count_in_string(ph.text)
 			for p := 0; p < len(lowered); {
-				if phrase_at(lowered, p, ph.text) < 0 {
+				length := phrase_at(lowered, p, ph.text)
+				if length < 0 {
 					p += 1
 					continue
 				}
@@ -1007,18 +1020,25 @@ rule_phrasing :: proc(r: ^Rules) {
 	slice.sort(positions)
 	// A hit that starts inside the one before it ("a testament to" inside
 	// "is a testament to") is the same tell, reported once.
+	// A phrase that opens a split contrast line ("this isn't about") is
+	// reported once, as AI-PAIR.
+	pairs := find_pairs(r, lowered)
+	defer delete(pairs)
 	covered := 0
-	for p in positions {
+	positions_loop: for p in positions {
 		h := hits[p]
 		if p < covered {
 			continue
 		}
 		covered = p + h.length
+		for pr in pairs {
+			if pr.at == p {
+				continue positions_loop
+			}
+		}
 		strings.builder_reset(&r.msg)
 		strings.write_string(&r.msg, "\u201c")
-		for c in r.src[p:min(p + h.length, n)] {
-			strings.write_rune(&r.msg, c)
-		}
+		write_phrase(&r.msg, r.src, p, min(h.length, n - p))
 		fmt.sbprintf(&r.msg, "\u201d reads as machine prose. %s", h.why)
 		add(r, p, .Warning, "AI-PHRASE", strings.to_string(r.msg), "", h.length)
 	}
@@ -1052,38 +1072,74 @@ rule_phrasing :: proc(r: ^Rules) {
 		}
 	}
 
-	rule_pairs(r, lowered)
+	report_pairs(r, pairs[:])
 	rule_vocab(r, lowered)
 	rule_chat_residue(r, lowered)
 	rule_artifacts(r, lowered)
 	rule_de_in_year(r, lowered)
 }
 
-// phrase_at is literal_at for a phrase that has to start a word: one that
-// begins with a word character does not match in the middle of a word, so
-// "dient als" stays silent in "bedient als".
+// phrase_at returns the length in code points of the phrase `text` at `p`
+// in `s`, or -1. A phrase that begins with a word character has to start a
+// word, so "dient als" stays silent in "bedient als". One that ends in a
+// word character has to end a word, and a hyphen does not end it, so "as an
+// ai" stays silent in "as an AI-powered tool". A space in `text` matches a
+// run of whitespace with at most one line break, so a phrase wrapped across
+// two lines of a paragraph still matches.
 @(private = "file")
 phrase_at :: proc(s: []rune, p: int, text: string) -> int {
-	if p > 0 && is_py_word(s[p - 1]) {
-		for c in text {
-			if is_py_word(c) {
+	first, _ := utf8.decode_rune_in_string(text)
+	if p > 0 && is_py_word(first) && is_py_word(s[p - 1]) {
+		return -1
+	}
+	k := p
+	last: rune
+	for c in text {
+		last = c
+		if c != ' ' {
+			if k >= len(s) || s[k] != c {
 				return -1
 			}
-			break
+			k += 1
+			continue
 		}
+		q, breaks := k, 0
+		for q < len(s) && is_py_space(s[q]) {
+			if s[q] == '\n' {
+				breaks += 1
+			}
+			q += 1
+		}
+		if q == k || breaks > 1 {
+			return -1
+		}
+		k = q
 	}
-	return literal_at(s, p, text)
+	if is_py_word(last) && k < len(s) && (is_py_word(s[k]) || s[k] == '-') {
+		return -1
+	}
+	return k - p
 }
 
-// word_at is phrase_at for a whole word or words: a match that ends in a
-// word character also has to end a word there.
+// write_phrase writes `src[p:p + length]` to `b` with each run of
+// whitespace as one space, since a matched phrase may wrap across lines.
 @(private = "file")
-word_at :: proc(s: []rune, p: int, text: string) -> int {
-	w := phrase_at(s, p, text)
-	if w <= 0 || p + w >= len(s) || !is_py_word(s[p + w - 1]) || !is_py_word(s[p + w]) {
-		return w
+write_phrase :: proc(b: ^strings.Builder, src: []rune, p, length: int) {
+	space := false
+	for c in src[p:p + length] {
+		if is_py_space(c) {
+			space = true
+			continue
+		}
+		if space {
+			strings.write_byte(b, ' ')
+			space = false
+		}
+		strings.write_rune(b, c)
 	}
-	return -1
+	if space {
+		strings.write_byte(b, ' ')
+	}
 }
 
 // block_at is the paragraph holding `offset`, or false between paragraphs.
@@ -1097,35 +1153,46 @@ block_at :: proc(r: ^Rules, offset: int) -> (Block, bool) {
 	return {}, false
 }
 
-// rule_pairs finds the split contrast line: an opener such as "it's not" or
+// Pair_Hit is one split contrast line: the opener at `at`, `length` code
+// points long, and its closer at `closer`, `closer_length` long.
+@(private = "file")
+Pair_Hit :: struct {
+	at, length, closer, closer_length: int,
+}
+
+// find_pairs finds the split contrast line: an opener such as "it's not" or
 // "nicht nur" and its closer in one sentence, at most AI_PAIR_MAX_WORDS
 // words after it. A bare "nicht X, sondern Y" is ordinary German and has no
-// opener here.
+// opener here. The closer "it's" counts only where it starts a clause, so
+// "it is not clear whether it is safe" is no pair. One construction is one
+// hit: the search goes on after its closer.
 @(private = "file")
-rule_pairs :: proc(r: ^Rules, lowered: []rune) {
+find_pairs :: proc(r: ^Rules, lowered: []rune) -> [dynamic]Pair_Hit {
 	Pair :: struct {
 		lang, opener: string,
 		closers:      []string,
+		clause:       bool,
 	}
 	en_but := [?]string{"but"}
 	en_it := [?]string{"it's", "it is"}
 	de_sondern := [?]string{"sondern"}
 	pairs := [?]Pair {
-		{"en", "not only", en_but[:]},
-		{"en", "it's not", en_it[:]},
-		{"en", "it is not", en_it[:]},
-		{"en", "this isn't", en_it[:]},
-		{"en", "this is not", en_it[:]},
-		{"de", "nicht nur", de_sondern[:]},
-		{"de", "es geht nicht", de_sondern[:]},
+		{"en", "not only", en_but[:], false},
+		{"en", "it's not", en_it[:], true},
+		{"en", "it is not", en_it[:], true},
+		{"en", "this isn't", en_it[:], true},
+		{"en", "this is not", en_it[:], true},
+		{"de", "nicht nur", de_sondern[:], false},
+		{"de", "es geht nicht", de_sondern[:], false},
 	}
+	found := make([dynamic]Pair_Hit, r.allocator)
 	n := len(lowered)
 	for p := 0; p < n; p += 1 {
 		if r.m.is_markup[p] || (p > 0 && is_py_word(lowered[p - 1])) {
 			continue
 		}
 		for pair in pairs {
-			w := word_at(lowered, p, pair.opener)
+			w := phrase_at(lowered, p, pair.opener)
 			if w < 0 {
 				continue
 			}
@@ -1133,32 +1200,39 @@ rule_pairs :: proc(r: ^Rules, lowered: []rune) {
 			if !ok || b.lang != pair.lang {
 				continue
 			}
-			at, cw := closer_follows(r, lowered, p + w, b.end, pair.closers)
+			at, cw := closer_follows(r, lowered, p + w, b.end, pair.closers, pair.clause)
 			if at < 0 {
 				continue
 			}
-			strings.builder_reset(&r.msg)
-			strings.write_string(&r.msg, "\u201c")
-			for c in r.src[p:p + w] {
-				strings.write_rune(&r.msg, c)
-			}
-			strings.write_string(&r.msg, "\u201d \u2026 \u201c")
-			for c in r.src[at:at + cw] {
-				strings.write_rune(&r.msg, c)
-			}
-			strings.write_string(&r.msg, "\u201d sets up a contrast to knock it down. Machine prose does this by reflex.")
-			add(r, p, .Warning, "AI-PAIR", strings.to_string(r.msg), "state the thing you mean, without the foil", w)
-			p += w - 1
+			append(&found, Pair_Hit{p, w, at, cw})
+			p = at + cw - 1
 			break
 		}
+	}
+	return found
+}
+
+// report_pairs adds one AI-PAIR finding per hit of `find_pairs`.
+@(private = "file")
+report_pairs :: proc(r: ^Rules, pairs: []Pair_Hit) {
+	for h in pairs {
+		strings.builder_reset(&r.msg)
+		strings.write_string(&r.msg, "\u201c")
+		write_phrase(&r.msg, r.src, h.at, h.length)
+		strings.write_string(&r.msg, "\u201d \u2026 \u201c")
+		write_phrase(&r.msg, r.src, h.closer, h.closer_length)
+		strings.write_string(&r.msg, "\u201d sets up a contrast to knock it down. Machine prose does this by reflex.")
+		add(r, h.at, .Warning, "AI-PAIR", strings.to_string(r.msg), "state the thing you mean, without the foil", h.length)
 	}
 }
 
 // closer_follows finds the first of `closers` that starts one of the next
 // AI_PAIR_MAX_WORDS words from `from`, before the sentence or the paragraph
-// ends at `end`, and returns its offset and length, or -1.
+// ends at `end`, and returns its offset and length, or -1. With `clause` the
+// closer has to start a clause: the last character before it, whitespace
+// aside, is a comma, a semicolon, a colon or a dash.
 @(private = "file")
-closer_follows :: proc(r: ^Rules, lowered: []rune, from, end: int, closers: []string) -> (at, length: int) {
+closer_follows :: proc(r: ^Rules, lowered: []rune, from, end: int, closers: []string, clause: bool) -> (at, length: int) {
 	words := 0
 	for q in from ..< end {
 		c := lowered[q]
@@ -1175,13 +1249,34 @@ closer_follows :: proc(r: ^Rules, lowered: []rune, from, end: int, closers: []st
 		if words > AI_PAIR_MAX_WORDS {
 			return -1, 0
 		}
+		if clause && !starts_clause(lowered, q) {
+			continue
+		}
 		for cl in closers {
-			if w := word_at(lowered, q, cl); w >= 0 {
+			if w := phrase_at(lowered, q, cl); w >= 0 {
 				return q, w
 			}
 		}
 	}
 	return -1, 0
+}
+
+// starts_clause reports whether the last character before `q`, whitespace
+// aside, ends a clause: a comma, a semicolon, a colon or a dash.
+@(private = "file")
+starts_clause :: proc(s: []rune, q: int) -> bool {
+	k := q - 1
+	for k >= 0 && is_py_space(s[k]) {
+		k -= 1
+	}
+	if k < 0 {
+		return false
+	}
+	switch s[k] {
+	case ',', ';', ':', '-', '\u2013', '\u2014':
+		return true
+	}
+	return false
 }
 
 // rule_vocab flags a paragraph that holds three or more stems of its
@@ -1244,7 +1339,7 @@ rule_chat_residue :: proc(r: ^Rules, lowered: []rune) {
 				list: []Phrase,
 			}{{"en", CHAT_RESIDUE_EN[:]}, {"de", CHAT_RESIDUE_DE[:]}}) {
 			for ph in set.list {
-				w := word_at(lowered, p, ph.text)
+				w := phrase_at(lowered, p, ph.text)
 				if w < 0 {
 					continue
 				}
@@ -1256,9 +1351,7 @@ rule_chat_residue :: proc(r: ^Rules, lowered: []rune) {
 				}
 				strings.builder_reset(&r.msg)
 				strings.write_string(&r.msg, "\u201c")
-				for c in r.src[p:p + w] {
-					strings.write_rune(&r.msg, c)
-				}
+				write_phrase(&r.msg, r.src, p, w)
 				fmt.sbprintf(&r.msg, "\u201d is left over from a chat. %s", ph.why)
 				add(r, p, .Warning, "CHAT-RESIDUE", strings.to_string(r.msg), "delete it", w)
 			}
@@ -1267,25 +1360,61 @@ rule_chat_residue :: proc(r: ^Rules, lowered: []rune) {
 }
 
 // rule_artifacts flags the tracking parameters and citation markers a
-// chatbot leaves in text copied out of it. It reads the raw text, links and
-// code included, since that is where they hide.
+// chatbot leaves in text copied out of it. It reads the raw text, links,
+// URLs and HTML included, since that is where they hide, but not code,
+// where a document may quote them. One run of non-space text is one finding,
+// so ":contentReference[oaicite:1]" is reported once.
 @(private = "file")
 rule_artifacts :: proc(r: ^Rules, lowered: []rune) {
-	for p in 0 ..< len(lowered) {
-		for a in AI_ARTIFACTS {
-			if w := literal_at(lowered, p, a); w >= 0 {
-				add(
-					r,
-					p,
-					.Error,
-					"AI-ARTIFACT",
-					msgf(r, "\u201c%s\u201d is a chatbot artifact. The text was pasted from a chat.", a),
-					"remove the tracking parameter or citation marker",
-					w,
-				)
+	n := len(lowered)
+	code := make([]bool, n, r.allocator)
+	defer delete(code, r.allocator)
+	for s in r.m.segments {
+		if s.kind == .Markup && is_code(r.src, s.orig_start, s.orig_start + s.orig_len) {
+			for i in s.orig_start ..< s.orig_start + s.orig_len {
+				code[i] = true
 			}
 		}
 	}
+	for p := 0; p < n; {
+		if code[p] {
+			p += 1
+			continue
+		}
+		token, w := first_literal(lowered, p, AI_ARTIFACTS[:])
+		if w < 0 {
+			p += 1
+			continue
+		}
+		add(
+			r,
+			p,
+			.Error,
+			"AI-ARTIFACT",
+			msgf(r, "\u201c%s\u201d is a chatbot artifact. The text was pasted from a chat.", token),
+			"remove the tracking parameter or citation marker",
+			w,
+		)
+		p += w
+		for p < n && !code[p] && !is_py_space(lowered[p]) {
+			p += 1
+		}
+	}
+}
+
+// is_code reports whether the masked stretch `src[lo:hi]` is a code span or
+// a fenced code block: its first character, indentation aside, is a
+// backtick, or it opens with "~~~".
+@(private = "file")
+is_code :: proc(src: []rune, lo, hi: int) -> bool {
+	k := lo
+	for k < hi && (src[k] == ' ' || src[k] == '\t') {
+		k += 1
+	}
+	if k >= hi {
+		return false
+	}
+	return src[k] == '`' || (k + 2 < hi && src[k] == '~' && src[k + 1] == '~' && src[k + 2] == '~')
 }
 
 // rule_de_in_year flags "in 2025" in German prose, an English construction.
@@ -1293,7 +1422,7 @@ rule_artifacts :: proc(r: ^Rules, lowered: []rune) {
 rule_de_in_year :: proc(r: ^Rules, lowered: []rune) {
 	n := len(lowered)
 	for p in 0 ..< n {
-		if r.m.is_markup[p] || word_at(lowered, p, "in") < 0 {
+		if r.m.is_markup[p] || phrase_at(lowered, p, "in") < 0 {
 			continue
 		}
 		q := p + 2
