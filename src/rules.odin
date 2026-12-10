@@ -216,7 +216,7 @@ DECIMAL_UNITS := [?]string {
 ABBREVIATIONS := [?]string{"z.B.", "d.h.", "u.a.", "u.U.", "i.d.R.", "z.T."}
 
 // What one run of the rules shares, in place of the reference's closures.
-@(private = "file")
+@(private)
 Rules :: struct {
 	src:       []rune,
 	m:         ^Masked,
@@ -260,6 +260,7 @@ check_deterministic :: proc(
 	rule_typography(&r)
 	rule_spacing(&r)
 	rule_phrasing(&r)
+	rule_style(&r)
 
 	slice.stable_sort_by(r.out[:], proc(a, b: Finding) -> bool {
 		if a.line != b.line {
@@ -272,7 +273,7 @@ check_deterministic :: proc(
 
 // add records a finding at `offset`, with an excerpt around `length` code
 // points from there. It copies `rule`, `message` and `suggestion`.
-@(private = "file")
+@(private)
 add :: proc(r: ^Rules, offset: int, sev: Severity, rule, message: string, suggestion := "", length := 1) {
 	line, col := to_line_col(r.starts, offset)
 	append(
@@ -291,7 +292,7 @@ add :: proc(r: ^Rules, offset: int, sev: Severity, rule, message: string, sugges
 
 // msgf and sugf format into the scratch builders. The result is valid until
 // the next call of the same one.
-@(private = "file")
+@(private)
 msgf :: proc(r: ^Rules, format: string, args: ..any) -> string {
 	strings.builder_reset(&r.msg)
 	fmt.sbprintf(&r.msg, format, ..args)
@@ -308,7 +309,7 @@ sugf :: proc(r: ^Rules, format: string, args: ..any) -> string {
 // lang_at is the language of the block holding `offset`. An offset between
 // two blocks gets the last block's language, not the one before it, as in
 // the reference; no block at all means English.
-@(private = "file")
+@(private)
 lang_at :: proc(r: ^Rules, offset: int) -> string {
 	for b in r.blocks {
 		if b.start <= offset && offset < b.end {
@@ -659,7 +660,7 @@ src_is_star_keycap :: proc(src: []rune, at: int) -> bool {
 
 // heading_is_code is the reference's `_heading_is_code`: the heading's first
 // code point is masked, by a segment whose text starts with a fence.
-@(private = "file")
+@(private)
 heading_is_code :: proc(r: ^Rules, start: int) -> bool {
 	if !r.m.is_markup[start] {
 		return false

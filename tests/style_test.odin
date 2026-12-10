@@ -1,0 +1,153 @@
+package prose_tests
+
+import "core:strings"
+import "core:testing"
+import prose "../src"
+
+// sentences_of returns one paragraph of sentences with the given word counts.
+// The caller frees the result.
+@(private = "file")
+sentences_of :: proc(lengths: []int) -> string {
+	b := strings.builder_make()
+	for n, i in lengths {
+		if i > 0 {
+			strings.write_byte(&b, ' ')
+		}
+		for w in 0 ..< n {
+			if w > 0 {
+				strings.write_byte(&b, ' ')
+			}
+			strings.write_string(&b, "word")
+		}
+		strings.write_byte(&b, '.')
+	}
+	return strings.to_string(b)
+}
+
+// repeated returns `line` `n` times, each ending in a newline.
+@(private = "file")
+repeated :: proc(line: string, n: int) -> string {
+	b := strings.builder_make()
+	for _ in 0 ..< n {
+		strings.write_string(&b, line)
+		strings.write_byte(&b, '\n')
+	}
+	return strings.to_string(b)
+}
+
+// rule_hits counts the findings of `rule` in `text` and returns a copy of
+// the first one's message, which the caller frees.
+@(private = "file")
+rule_hits :: proc(t: ^testing.T, text, lang, rule: string) -> (hits: int, message: string) {
+	result, err := prose.check_text(text, {lang = lang})
+	defer prose.file_result_destroy(&result)
+	testing.expect_value(t, err.message, "")
+	for f in result.findings {
+		if f.rule == rule {
+			if hits == 0 {
+				message = strings.clone(f.message)
+			}
+			hits += 1
+		}
+	}
+	return
+}
+
+@(private = "file")
+Style_Case :: struct {
+	what, lang, text, rule: string,
+	hits, line, col:        int,
+}
+
+@(test)
+uniform_sentences_are_a_note_once_per_document :: proc(t: ^testing.T) {
+	ten := [12]int{10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}
+	varied := [12]int{3, 31, 7, 18, 2, 25, 9, 40, 5, 12, 22, 4}
+	five := [5]int{10, 10, 10, 10, 10}
+	uniform := sentences_of(ten[:])
+	defer delete(uniform)
+	mixed := sentences_of(varied[:])
+	defer delete(mixed)
+	short := sentences_of(five[:])
+	defer delete(short)
+	two := strings.concatenate({"# Title\n\n", uniform, "\n\n", uniform, "\n"})
+	defer delete(two)
+	table := repeated("| The team moved the files to the new server today. | ok |", 20)
+	defer delete(table)
+	items := repeated("- The team moved the files to the new server today.", 12)
+	defer delete(items)
+	headings := repeated("## The team moved the files to the new server today.\n", 12)
+	defer delete(headings)
+	code := strings.concatenate({"Intro.\n\n```\n", uniform, "\n```\n"})
+	defer delete(code)
+
+	cases := [?]Style_Case {
+		{"12 sentences of 10 words", "en", uniform, "STYLE-SENTENCE-UNIFORM", 1, 1, 1},
+		{"varied lengths", "en", mixed, "STYLE-SENTENCE-UNIFORM", 0, 0, 0},
+		{"5 sentences", "en", short, "STYLE-SENTENCE-UNIFORM", 0, 0, 0},
+		{"two uniform paragraphs, one note", "en", two, "STYLE-SENTENCE-UNIFORM", 1, 3, 1},
+		{"a 20-row table", "en", table, "STYLE-SENTENCE-UNIFORM", 0, 0, 0},
+		{"12 list items", "en", items, "STYLE-SENTENCE-UNIFORM", 0, 0, 0},
+		{"12 headings", "en", headings, "STYLE-SENTENCE-UNIFORM", 0, 0, 0},
+		{"a code block", "en", code, "STYLE-SENTENCE-UNIFORM", 0, 0, 0},
+	}
+	run_style_cases(t, cases[:])
+
+	_, message := rule_hits(t, uniform, "en", "STYLE-SENTENCE-UNIFORM")
+	defer delete(message)
+	for want in ([?]string{"12 sentences", "10.0 words", "0.00", "100 %"}) {
+		testing.expectf(t, strings.contains(message, want), "message %q lacks %q", message, want)
+	}
+}
+
+@(test)
+label_lists_and_german_title_case_are_notes :: proc(t: ^testing.T) {
+	cases := [?]Style_Case {
+		{"three labeled items", "en", "- **Speed:** a\n- **Cost:** b\n- **Risk:** c\n", "STYLE-LIST-LABELS", 1, 1, 1},
+		{"colon after the bold", "en", "Intro.\n\n1. **Speed**: a\n2. **Cost**: b\n3. **Risk**: c\n", "STYLE-LIST-LABELS", 1, 3, 1},
+		{"one plain item", "en", "- **Speed:** a\n- **Cost:** b\n- Risk is c\n", "STYLE-LIST-LABELS", 0, 0, 0},
+		{"two items", "en", "- **Speed:** a\n- **Cost:** b\n", "STYLE-LIST-LABELS", 0, 0, 0},
+		{"bold without a colon", "en", "- **Speed** a\n- **Cost** b\n- **Risk** c\n", "STYLE-LIST-LABELS", 0, 0, 0},
+		{"two lists", "en", "- **A:** a\n- **B:** b\n- **C:** c\n\nText.\n\n- **D:** d\n- **E:** e\n- **F:** f\n", "STYLE-LIST-LABELS", 2, 1, 1},
+		{"nested plain items", "en", "- **A:** a\n  - plain\n- **B:** b\n- **C:** c\n", "STYLE-LIST-LABELS", 1, 1, 1},
+		{"in a code block", "en", "Intro.\n\n```\n- **A:** a\n- **B:** b\n- **C:** c\n```\n", "STYLE-LIST-LABELS", 0, 0, 0},
+		{"function word", "de", "## Die 5 Besten Tipps Für Mehr Zeit\n", "DE-HEADING-CASE", 1, 1, 23},
+		{"after a colon", "de", "## Fazit: Die Lösung\n", "DE-HEADING-CASE", 0, 0, 0},
+		{"proper name", "de", "## Die Deutsche Bahn im Test\n", "DE-HEADING-CASE", 0, 0, 0},
+		{"once per heading", "de", "## Tipps Für Zeit Und Geld\n", "DE-HEADING-CASE", 1, 1, 10},
+		{"English heading", "auto", "## Tips For More Time\n\nThis note collects the tips the team gathered for the week and keeps them short.\n", "DE-HEADING-CASE", 0, 0, 0},
+		{"German heading, auto", "auto", "## Tipps Für Mehr Zeit\n\nDiese Notiz sammelt die Tipps, die wir im Team für die Woche gesammelt haben.\n", "DE-HEADING-CASE", 1, 1, 10},
+		{"code heading", "de", "```\n## Tipps Für Zeit\n```\n", "DE-HEADING-CASE", 0, 0, 0},
+	}
+	run_style_cases(t, cases[:])
+
+	_, message := rule_hits(t, "## Die 5 Besten Tipps Für Mehr Zeit\n", "de", "DE-HEADING-CASE")
+	defer delete(message)
+	testing.expectf(t, strings.contains(message, "Für"), "message %q does not name the word", message)
+}
+
+@(private = "file")
+run_style_cases :: proc(t: ^testing.T, cases: []Style_Case) {
+	for c in cases {
+		result, err := prose.check_text(c.text, {lang = c.lang})
+		defer prose.file_result_destroy(&result)
+		testing.expect_value(t, err.message, "")
+		hits, first := 0, -1
+		for f, j in result.findings {
+			if f.rule == c.rule {
+				hits += 1
+				if first < 0 {
+					first = j
+				}
+			}
+		}
+		if !testing.expectf(t, hits == c.hits, "%s: %d %s findings, want %d", c.what, hits, c.rule, c.hits) {
+			continue
+		}
+		if first >= 0 {
+			f := result.findings[first]
+			testing.expectf(t, f.line == c.line && f.col == c.col, "%s: %s at %d:%d, want %d:%d", c.what, c.rule, f.line, f.col, c.line, c.col)
+			testing.expectf(t, f.severity == .Note, "%s: %s is %v, want a note", c.what, c.rule, f.severity)
+		}
+	}
+}

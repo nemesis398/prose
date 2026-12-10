@@ -208,6 +208,16 @@ exit_codes_follow_the_severities :: proc(t: ^testing.T) {
 	testing.expect(t, strings.contains(de.out, `"rule": "DE-UNIT-SPACE"`))
 }
 
+// Notes never fail a run, not even with --strict.
+@(test)
+notes_alone_pass_a_strict_run :: proc(t: ^testing.T) {
+	c := cli({"--no-lt", "--stdin", "--lang=en", "--strict"}, {}, "- **Speed:** fast\n- **Cost:** low\n- **Risk:** small\n")
+	defer cli_done(&c)
+	testing.expect(t, strings.contains(c.out, "STYLE-LIST-LABELS"))
+	testing.expect(t, strings.contains(c.out, "0 error(s), 0 warning(s), 1 note(s)"))
+	testing.expect_value(t, c.code, 0)
+}
+
 // Several files, standard input first, one result each.
 @(test)
 stdin_comes_first_then_the_files :: proc(t: ^testing.T) {

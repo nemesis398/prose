@@ -1,5 +1,8 @@
 fixture.md
   language: de, en
+        9:1  note     STYLE-SENTENCE-UNIFORM 29 sentences average 10.1 words, with a coefficient of variation of 0.36 and 76 % of them 8 to 20 words long. Prose this even in length reads as machine rhythm.
+             Das Analytics-Tool läuft lokal — da…
+             → vary the length: a few short sentences, a few long ones
        9:32  error    EM-DASH                em dash in German prose. This character is never correct here.
              Das Analytics-Tool läuft lokal — das ist ein Geviertstrich und mus…
              → replace with a spaced en dash: –
@@ -73,5 +76,5 @@ fixture.md
        52:3  note     EMOJI-LEGEND           🖥️ appears 3× in body text, so it reads as a legend rather than decoration. Left alone.
              - 🖥️ Am Rechner, praktische Übung im L…
              → no action unless you meant it as decoration
-  6 error(s), 18 warning(s), 2 note(s)
+  6 error(s), 18 warning(s), 3 note(s)
 

@@ -5,6 +5,15 @@
     "findings": [
       {
         "line": 3,
+        "col": 1,
+        "severity": "note",
+        "rule": "STYLE-SENTENCE-UNIFORM",
+        "message": "15 sentences average 11.9 words, with a coefficient of variation of 0.29 and 87 % of them 8 to 20 words long. Prose this even in length reads as machine rhythm.",
+        "excerpt": "Marrowlog is a small log viewer for…",
+        "suggestion": "vary the length: a few short sentences, a few long ones"
+      },
+      {
+        "line": 3,
         "col": 50,
         "severity": "error",
         "rule": "EM-DASH",
