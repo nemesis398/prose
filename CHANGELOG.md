@@ -4,6 +4,66 @@ All notable changes to prose are listed here. The format follows [Keep a
 Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `AI-PAIR` reports a contrast split across one sentence: `not only … but`,
+  `it's not … it's`, `nicht nur … sondern` and `es geht nicht … sondern`, when
+  the two halves stand at most 15 words apart. The `it's` closer counts only
+  at the start of a clause.
+- `AI-VOCAB` reports a paragraph that holds three or more different words from
+  its language's list of words models overuse, and names them. One such word
+  alone gives no finding.
+- `CHAT-RESIDUE` reports leftovers of a chat, such as `let me know if` or
+  `ich hoffe, das hilft`, as a warning. A mail that ends with `Let me know if
+  you need anything.` passes by default and fails under `--strict`.
+- `AI-ARTIFACT` reports what a chat tool leaves in links and citations
+  (`utm_source=chatgpt.com`, `oaicite`, `turn0search`) as an error. It reads
+  link targets, bare URLs and HTML, and skips code spans and fenced code.
+- `DE-IN-YEAR` reports `in 2025` in German prose. It skips a number followed
+  by a capitalized word, a unit or `%`, `€`, `$`, `°`, so `in 2025 Fällen` and
+  `in 2025 m` pass.
+- Three style measurements at `note` severity: `STYLE-SENTENCE-UNIFORM`,
+  `STYLE-LIST-LABELS` and `DE-HEADING-CASE`. A note never fails a run, even
+  with `--strict`.
+- `PROSE_UPDATE_GOLDEN=1 make test-odin` rewrites the golden files from the
+  current checker, and the diff in git is the review.
+- An eval, `evals/compose-from-scratch`, has the skill write a German note and
+  an English README section from nothing.
+- The skill has a section on Claude's own tics, dated December 2026, and one on
+  what is not a tell.
+
+### Changed
+
+- `AI-PHRASE` knows more English and German phrases, among them `serves as a`,
+  `experts agree`, `dient als` and `macht Sinn`.
+- Single tell words such as `seamless`, `tapestry`, `nahtlos` and
+  `gamechanger` left `AI-PHRASE` for the `AI-VOCAB` lists, so one of them
+  alone gives no finding any more.
+- `nicht nur, sondern auch` is reported as `AI-PAIR` instead of `AI-PHRASE`.
+  With `--json`, that finding carries the new rule ID.
+- `it's not just`, `it is not just` and `this isn't about` stay in `AI-PHRASE`
+  for the contrast split over two sentences. Within one sentence, `AI-PAIR`
+  reports it.
+- Emoji headings belong to vault notes only. READMEs, docs and anything
+  published get none.
+- The skill teaches the current Wikipedia patterns with an English and a German
+  example each, and varied punctuation as the way out of the em dash. The
+  German reference adds calques, the elevated register and the reason for the
+  Gedankenstrich budget.
+- The skill's own text drops the contrast lines and tic words it warns about.
+
+### Fixed
+
+- Phrase matching reads the typographic apostrophe `’` as `'`, so `It’s not
+  just` is found like `It's not just`.
+- `AI-PHRASE` matches whole words only, also across a line break. `unlock
+  them` no longer matches `unlock the`, and `within today's` no longer
+  matches `in today's`.
+- The sentence splitter behind `STYLE-SENTENCE-UNIFORM` knows `ggf.`, `vgl.`,
+  `evtl.` and `inkl.` and no longer ends a sentence there.
+
 ## [0.1.2] - 2026-11-23
 
 ### Added

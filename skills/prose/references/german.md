@@ -1,13 +1,14 @@
 # Deutsch
 
-The rules below are the ones that actually go wrong in generated German, not a
-grammar course. LanguageTool catches a good share of them, which is why the
-checker exists, but it misses compounds and register almost entirely.
+This file holds the rules that generated German actually breaks, and leaves
+the rest of the grammar to the grammar books. LanguageTool catches a good
+share of them, which is why the checker exists, but it misses compounds and
+register almost entirely.
 
 ## Komma
 
-German commas are structural, not rhythmic. English puts a comma where the
-sentence breathes. German puts one where a clause ends. Copying English habits
+German commas follow the structure. English puts a comma where the sentence
+breathes; German puts one where a clause ends. Copying English habits
 is the most common failure.
 
 **Every subordinate clause is fenced off**, on both sides if it sits in the
@@ -20,7 +21,7 @@ Wenn das Backup durchläuft, ist alles gut.
 ```
 
 **No comma before `und` or `oder` in a list.** The English serial comma does
-not exist here and is the clearest sign of translated text.
+not exist here, and it is a sign of translation.
 
 ```text
 falsch   Äpfel, Birnen, und Bananen
@@ -71,8 +72,8 @@ ss   dass, muss, Fluss, Kuss, wissen, lassen, Prozess, Adresse
 ß    Straße, Fuß, groß, heißen, weiß, außer, Maß, schließen
 ```
 
-This style writes German German, so `ß` stays. Swiss orthography drops it,
-which is not the convention here.
+This style writes German German, so `ß` stays, although Swiss orthography
+drops it.
 
 ## Groß- und Kleinschreibung
 
@@ -101,8 +102,7 @@ style. `Sie`, `Ihnen`, `Ihr` capitalized. The language rule that
 ## Komposita
 
 German compounds are written as **one word**. Splitting them is the
-Deppenleerzeichen, and it is the single most visible German error in text that
-was drafted in English.
+Deppenleerzeichen, and it shows plainly that a text was drafted in English.
 
 ```text
 falsch   Netzwerk Übersicht, Datenbank Server, Sicherheits Konzept
@@ -156,8 +156,8 @@ Per DIN 5008, and the checker enforces the first three.
 German uses `„Text“`, low-high. The alternative is `»Text«`. Nested quotes use
 the single form `‚Text‘`.
 
-In markdown notes straight quotes are fine and are what most notes use. What
-matters is not mixing both inside one document, which the checker reports.
+In markdown notes straight quotes are fine and are what most notes use. Mixing
+both inside one document is the error, and the checker reports it.
 
 ## Anglizismen
 
@@ -202,10 +202,57 @@ sagen`, and a `## Fazit` heading on a note that is already six lines long.
 recommends it. Write `Prüf das Backup` or `Ich empfehle, das Backup zu prüfen`.
 
 **Paarformeln.** `sowohl ... als auch`, `nicht nur ... sondern auch` used as
-default sentence architecture rather than because the contrast is real.
+default sentence architecture when no real contrast stands behind them.
+`AI-PAIR` reports `nicht nur … sondern` and `es geht nicht … sondern` within
+one sentence. A plain `nicht X, sondern Y` is ordinary German and stays
+unreported.
+
+**Kopula-Ersatz.** `dient als`, `fungiert als`, `stellt einen … dar` where
+`ist` fits. `Die Datei ist ein Cache.`
+
+**Vage Quellen.** `Experten sind sich einig`, `Studien zeigen`. Name the
+expert or the study, or drop the claim.
 
 **Unverbindliche Adjektive.** `umfangreich`, `leistungsstark`, `nahtlos`,
-`vielfältig`. Replace with the number.
+`vielfältig`. Replace with the number. A single one gives no finding. Three
+different ones in one paragraph are what `AI-VOCAB` reports.
+
+**Synonymwechsel.** `das Tool … die Anwendung … die Lösung`. School teaches
+synonym rotation as good style in the Aufsatz, which makes it hard to unlearn.
+A note repeats the noun: a reader who meets `die Anwendung` after `das Tool`
+looks for a second program.
+
+## Lehnübersetzungen
+
+English idioms translated word for word. Each reads as German at a glance and
+as English on the second.
+
+```text
+falsch                         richtig
+Das macht Sinn.                Das ergibt Sinn. / Das ist sinnvoll.
+am Ende des Tages              letztlich, unterm Strich
+in 2025                        2025, im Jahr 2025
+die Hosting-Landschaft         der Hosting-Markt, das Angebot
+## Die 5 Besten Tipps Für ...  ## Die 5 besten Tipps für ...
+Der Beweis: Es läuft.          Es läuft, das zeigt der Test.
+```
+
+`DE-IN-YEAR` reports `in 2025`, and `DE-HEADING-CASE` notes English Title Case
+in a German heading. The colon label (`Der Beweis:`, `Das Ergebnis:`, `Die
+Lösung:`) is the German form of the fragment plus answer; write the sentence.
+
+## Gehobener Ton
+
+Generated German climbs a register where a note would stay plain: `verfasste`
+for `schrieb`, `verstarb` for `starb`, `bediente sich` for `nutzte`. In a
+biography the elevated verb may fit. In a work note it sounds like a
+press release.
+
+## Gedankenstrich
+
+The spaced en dash stays at roughly one per 200 words, as SKILL.md sets it.
+The German Wikipedia counts frequent Gedankenstriche only as a soft sign, and
+the evidence for a tighter cap is thin.
 
 ## Register
 

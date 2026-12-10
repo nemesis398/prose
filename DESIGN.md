@@ -15,7 +15,7 @@ about German and English both needing to come out correct.
 
 ## Decisions
 
-**One bilingual skill, not two.** The vault mixes languages inside single
+**One skill covers both languages.** The vault mixes languages inside single
 files: today's daily note has English headings over German prose. Two
 language-scoped skills would duplicate most of their content and compete to
 trigger on exactly the files that matter most.
@@ -27,19 +27,20 @@ underlying tic, which is structural.
 
 **Dash policy, per language.** German keeps ` – ` capped at roughly one per 200
 words, because it is correct German and it is how the author writes; the cap
-targets the habit, not the character. English restructures. `—` is zero everywhere.
-Ranges keep the unspaced en dash in both.
+targets the habit and leaves the character alone. English restructures. `—`
+is zero everywhere. Ranges keep the unspaced en dash in both.
 
-**Emoji are labels, not decoration.** Derived from the vault rather than
+**Emoji label headings in vault notes.** Derived from the vault rather than
 assumed: leading the heading, one per heading, semantically literal, only on
 headings a reader scans for, none in body text. A repeated emoji, or one that
-also labels a heading, is recognized as a deliberate legend and left alone.
+also labels a heading, is recognized as an intended legend and left alone.
+Published text gets none; "The 2026 tells" below says why.
 
-**Verification is part of the skill, not a suggestion.** The skill is not
+**Verification is part of the skill.** The skill is not
 finished until the checker has run on the saved text and its output has been
 read. Without that it is advice, and advice does not deliver "free of errors".
 
-## Settled from evidence, not preference
+## Settled by evidence from the vault
 
 - American spelling. `organize` 7/0, `behavior` 11/1, `color` 30/3, `center`
   8/0 across the vault. The `analyse` hits are the German noun.
@@ -123,7 +124,7 @@ The initial claim was drawn from *note titles* rather than from headings
 inside documents, which is why it pointed the wrong way.
 
 It is now stated in SKILL.md so the behavior is instructed rather than
-incidental, and deliberately left out of the checker: separating a wrongly
+incidental, and left out of the checker on purpose: separating a wrongly
 capitalized heading from a run of proper nouns needs judgment the script does
 not have, and a rule that fired on `Proxmox Backup Server` would do more harm
 than the rule prevents.
@@ -148,7 +149,7 @@ The corpus and its expected findings stay as golden tests, and the Python
 checker left the tree once the port matched it; `tests/README.md` says how the
 goldens were made and where the reference lives in history.
 
-**Two deliberate divergences from the Python checker's interface.** Run with
+**Two intended divergences from the Python checker's interface.** Run with
 no file and without `--stdin`, `prose-check` prints the usage text to stderr
 and exits 2; the Python checker printed it to stdout. Usage on stdout would put
 text in the report channel of a run that checked nothing, and a pipe or a
@@ -195,6 +196,20 @@ which it masks, so no exemption is needed.
 prompts; the chain of fallback backends, because a stand-in reads as clean;
 and the username read from the Bitwarden item and the login keyring, which
 hid where a value came from.
+
+## The 2026 tells
+
+Decided 2026-12-10, after a pass over the English and German Wikipedia lists
+of signs of AI writing (state of October 2026), Graphite's study of AI tells
+and slhck's notes on Claude's prose. The checker gained phrase, pair and
+vocabulary rules, and a third layer between the two above: style measured,
+never enforced. `STYLE-SENTENCE-UNIFORM`, `STYLE-LIST-LABELS` and
+`DE-HEADING-CASE` report at `note` severity, which fails no run, `--strict`
+included. A measure of rhythm cannot tell a dull human paragraph from a
+generated one, and a gate on it would teach writers to roughen their text on
+purpose. Emoji headings moved to vault notes only: both Wikipedias list them as
+a tell, and the readers of a README or a published page apply that list, while
+the vault's own convention stays as it was.
 
 ## Open
 

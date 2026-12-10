@@ -44,6 +44,14 @@ golden_matches :: proc(t: ^testing.T, dir, name, stem: string) -> bool {
 		return false
 	}
 	defer delete(md)
+	if update_golden() {
+		result, cerr := prose.check_text(string(md), {lang = "auto"})
+		defer prose.file_result_destroy(&result)
+		if !testing.expectf(t, cerr.message == "", "%s: error %q", stem, cerr.message) {
+			return false
+		}
+		return write_golden(t, json_path, name, result)
+	}
 	data, jerr := os.read_entire_file(json_path, context.allocator)
 	if !testing.expectf(t, jerr == nil, "read %s: %v", json_path, jerr) {
 		return false
@@ -103,4 +111,58 @@ severity_of :: proc(name: string) -> (prose.Severity, bool) {
 		return .Note, true
 	}
 	return .Error, false
+}
+
+// With PROSE_UPDATE_GOLDEN=1 in the environment the golden tests write
+// tests/golden/*.json, tests/golden/fixture.txt and tests/golden-lt/*.json
+// from the checker instead of comparing, and then pass. The git diff is the
+// review. Without the variable nothing here runs.
+update_golden :: proc() -> bool {
+	v, found := os.lookup_env("PROSE_UPDATE_GOLDEN", context.temp_allocator)
+	return found && v == "1"
+}
+
+// write_golden writes `result` as the golden JSON file `path`, with `name`
+// as its `file`. The bytes are those the compare path reads back. A file
+// that already holds them is left alone, so a run that changes nothing
+// never touches the files other tests read at the same time.
+write_golden :: proc(t: ^testing.T, path, name: string, result: prose.File_Result) -> bool {
+	named := result
+	named.file = name
+	sb := strings.builder_make()
+	defer strings.builder_destroy(&sb)
+	prose.write_json(strings.to_writer(&sb), {named})
+	return write_if_changed(t, path, strings.to_string(sb))
+}
+
+write_if_changed :: proc(t: ^testing.T, path, content: string) -> bool {
+	old, err := os.read_entire_file(path, context.allocator)
+	defer delete(old)
+	if err == nil && string(old) == content {
+		return true
+	}
+	return testing.expectf(t, os.write_entire_file(path, content) == nil, "write %s", path)
+}
+
+// The text report of fixture.md, LanguageTool off, as the CLI prints it
+// with no color, the corpus path replaced by the bare name.
+@(test)
+fixture_report_is_rewritten_on_request :: proc(t: ^testing.T) {
+	if !update_golden() {
+		return
+	}
+	path := #directory + "corpus/fixture.md"
+	out := strings.builder_make()
+	defer strings.builder_destroy(&out)
+	errb := strings.builder_make()
+	defer strings.builder_destroy(&errb)
+	r: strings.Reader
+	env := prose.Run_Env {
+		hunspell_command = "/nonexistent/hunspell",
+	}
+	prose.run({"--no-lt", path}, strings.to_reader(&r, ""), strings.to_writer(&out), strings.to_writer(&errb), env)
+	testing.expect_value(t, strings.to_string(errb), "")
+	report, _ := strings.replace_all(strings.to_string(out), path, "fixture.md")
+	defer delete(report)
+	write_if_changed(t, #directory + "golden/fixture.txt", report)
 }

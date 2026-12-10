@@ -17,10 +17,14 @@ Python.
 
 ## Where the goldens came from
 
-The Odin checker is a port of a Python checker, the reference. Every golden,
-recording and mask file was produced by running the reference, and the port
-has to reproduce them exactly. They are the expected values, so a change to
-one is a change of behavior and needs a reason.
+The Odin checker is a port of a Python checker, the reference. Up to commit
+`87d4fa6`, every golden, recording and mask file was produced by running the
+reference, and the port had to reproduce them exactly. After `87d4fa6`, a
+deliberate change of checker behavior rewrites
+`golden/` and `golden-lt/` from the Odin checker itself (see Regenerating).
+`lt-recordings/` and `mask/` still come from the reference. The goldens are
+the expected values, so a change to one is a change of behavior and needs a
+reason.
 
 The reference is gone from the tree. It lives in ravnix's history (the
 `claude/skills/prose/scripts/` of the skill) and in this repository's history: the
@@ -66,7 +70,22 @@ Python; `mask_test.odin` checks the tables at known code points instead.
 
 ## Regenerating
 
-Needs `git`, `python3` and `bash`; no network, because `fake_lt.py` answers
+To change a golden on purpose, run the suite with the update mode:
+
+```sh
+PROSE_UPDATE_GOLDEN=1 make test-odin
+```
+
+With the variable set to `1`, the golden tests write `golden/*.json`,
+`golden/fixture.txt` and `golden-lt/*.json` from the current checker instead of
+comparing, and pass. Without it nothing changes. A file that already holds the
+new bytes is not touched. On an unchanged tree the run leaves `git status`
+clean. Read `git diff tests/golden tests/golden-lt`: every changed line has to
+belong to the behavior you changed. Then run `make test-odin` without the
+variable. `mask/` and `lt-recordings/` are not rewritten.
+
+The rest of this section is the history: how the goldens were reproduced from
+the reference at `2db5d1a`. Needs `git`, `python3` and `bash`; no network, because `fake_lt.py` answers
 from the recordings. Run it from the root of this repository. The reference is
 unpacked into a scratch folder, so nothing in your checkout changes until you
 copy a result back. The steps below were run against the current goldens and
@@ -99,9 +118,7 @@ kill "$FAKE"
 for d in golden golden-lt mask; do diff -r "$REF/tests/$d" "$PROSE/tests/$d"; done
 ```
 
-To change a golden on purpose, copy the folder from `$REF/tests/` over the one
-in `tests/`, then read the diff in git: a golden that moved for no reason found
-in the port is a bug in one of the two. Delete `$REF` when you are done.
+Delete `$REF` when you are done.
 
 To record a request that has no recording yet, start `record_lt.py` in place
 of step 1, with the Premium account in the environment, and expect it to spend

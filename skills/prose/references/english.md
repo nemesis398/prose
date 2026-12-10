@@ -15,14 +15,19 @@ decision the sentence had not made.
 ```text
 bad     The container starts in under a second — fast enough for us.
 good    The container starts in under a second, which is fast enough for us.
-good    The container starts in under a second. Fast enough for us.
+good    The container starts in under a second; that is fast enough for us.
+good    At under a second to start, the container is fast enough for us.
 ```
+
+Vary the repair. A semicolon, a parenthesis, a colon and a subordinate clause
+all do the job, and a text that only ever reaches for the period trades one
+tic for another.
 
 The en dash survives for ranges and for paired opposites: `2020–2024`,
 `pages 341–356`, `the Berlin–Munich route`.
 
-Hyphenate compound modifiers before a noun, not after it, and never after an
-`-ly` adverb.
+Hyphenate a compound modifier that stands before its noun. After the noun it
+stays open, and an `-ly` adverb never takes a hyphen.
 
 ```text
 a well-documented setup          the setup is well documented
@@ -91,19 +96,24 @@ good    I sent you some information and two pieces of advice.
 
 ### Tense and preposition
 
-- **Duration takes `for`, not `since`.** `I have had it for two years`, not
-  `since two years`. `since` only marks a starting point: `since 2024`.
-- **A deadline takes `by`, not `until`.** `Send it by Friday` means the
-  deadline. `until Friday` means the activity continues up to then.
-- **A finished past event takes the simple past.** `I saw him yesterday`, not
-  `I have seen him yesterday`. German merges these two tenses and English does
-  not.
-- `at the moment`, not `in the moment`.
-- `discuss the issue`, not `discuss about it`.
-- `explain it to me`, not `explain me it`.
-- `answer the question`, not `answer to the question`.
-- `depends on`, not `depends of`.
-- `most people`, not `the most people`.
+Duration takes `for`: `I have had it for two years`, where `since two years`
+is German. `since` only marks a starting point, as in `since 2024`.
+
+A deadline takes `by`. `Send it by Friday` names the deadline; `until Friday`
+means the activity continues up to then.
+
+A finished past event takes the simple past: `I saw him yesterday`. German
+merges this with `I have seen him`, and English keeps the two apart.
+
+```text
+English                  German-shaped
+at the moment            in the moment
+discuss the issue        discuss about it
+explain it to me         explain me it
+answer the question      answer to the question
+depends on               depends of
+most people              the most people
+```
 
 ### Habits that read as translated
 
@@ -118,7 +128,11 @@ Structural, so a word filter will not fix them. The full reasoning is in
 SKILL.md; this is the checklist.
 
 **Antithesis padding.** `It's not just X, it's Y`. `This isn't about A, it's
-about B`. It sounds like insight and carries none. State the thing.
+about B`. `Not only fast but cheap`. It sounds like insight and carries none.
+State the thing. `AI-PAIR` finds the pair when its halves sit within 15 words
+of each other in one sentence. `AI-PHRASE` catches `rather than merely`.
+Wikipedia's reversed contrast, `Rather than X, Y`, is caught by no rule, so
+watch for it yourself.
 
 **Throat-clearing.** `It's worth noting that`, `It's important to understand`,
 `In today's landscape`, `When it comes to`. Delete the opener, keep the fact.
@@ -133,8 +147,10 @@ was just said, and a `## Conclusion` on a note that is eight lines long.
 Real observations are uneven, so even bullets read as generated.
 
 **Empty intensifiers.** `seamless`, `robust`, `powerful`, `comprehensive`,
-`crucial`, `vital`, `leverage`, `delve`, `game-changer`, `unlock`. If a
-sentence still works with the word deleted, delete it.
+`crucial`, `vital`, `leverage`, `delve`. If a sentence still works with the
+word deleted, delete it. One of them is a word, and the checker reports
+nothing for it. Three different ones in a paragraph are a pattern, and
+`AI-VOCAB` reports that.
 
 **Paired adjectives.** `fast and efficient`, `robust and scalable`, `powerful
 and flexible`. Two vague words are not more precise than one.
@@ -142,8 +158,17 @@ and flexible`. Two vague words are not more precise than one.
 **The rule of three every time.** Real lists are sometimes two things and
 sometimes five.
 
-**Uniform sentence length.** The strongest tell of the lot. Break it
-deliberately.
+**Uniform sentence length.** Generated English settles at 8 to 20 words a
+sentence, held together by periods and commas. Write a sentence of four words
+now and then, and one of forty; let a semicolon or a parenthesis carry a turn.
+`STYLE-SENTENCE-UNIFORM` notes the pattern.
+
+**Bold-label lists.** `- **Speed:** fast`, `- **Cost:** low`, `- **Risk:**
+none`. Write the items as sentences. `STYLE-LIST-LABELS` notes the shape.
+
+**Chat residue.** `I hope this helps`, `Let me know if you need anything`,
+`Certainly!`. These belong to a chat window. A mail can mean them, which is
+why `CHAT-RESIDUE` is a warning; in a document, cut them.
 
 ## Numbers and dates in English
 

@@ -5,6 +5,15 @@
     "findings": [
       {
         "line": 9,
+        "col": 1,
+        "severity": "note",
+        "rule": "STYLE-SENTENCE-UNIFORM",
+        "message": "28 sentences average 10.4 words, with a coefficient of variation of 0.32 and 82 % of them 8 to 20 words long. Prose this even in length reads as machine rhythm.",
+        "excerpt": "Das Analytics-Tool läuft lokal — da…",
+        "suggestion": "vary the length: a few short sentences, a few long ones"
+      },
+      {
+        "line": 9,
         "col": 32,
         "severity": "error",
         "rule": "EM-DASH",
@@ -76,15 +85,6 @@
         "suggestion": ""
       },
       {
-        "line": 17,
-        "col": 48,
-        "severity": "warning",
-        "rule": "AI-PHRASE",
-        "message": "“nahtlos” reads as machine prose. Leere Verstärkung. Sag, was passiert.",
-        "excerpt": "…ation Zeit kostet. Die Lösung ist nahtlos in den Alltag",
-        "suggestion": ""
-      },
-      {
         "line": 18,
         "col": 41,
         "severity": "error",
@@ -119,6 +119,24 @@
         "message": "em dash in English prose. This character is never correct here.",
         "excerpt": "The setup runs locally — no data protection agreement need…",
         "suggestion": "restructure into a comma, colon, parenthesis or two sentences"
+      },
+      {
+        "line": 25,
+        "col": 70,
+        "severity": "warning",
+        "rule": "AI-PAIR",
+        "message": "“It is not” … “it is” sets up a contrast to knock it down. Machine prose does this by reflex.",
+        "excerpt": "…otection agreement needed at all. It is not",
+        "suggestion": "state the thing you mean, without the foil"
+      },
+      {
+        "line": 26,
+        "col": 76,
+        "severity": "warning",
+        "rule": "AI-PHRASE",
+        "message": "“It's worth noting” reads as machine prose. If it is worth noting, note it without the preamble.",
+        "excerpt": "…e of how we operate the platform. It's",
+        "suggestion": ""
       },
       {
         "line": 27,
