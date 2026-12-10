@@ -28,9 +28,14 @@ someone forgets it; `crumb` installs with `cargo install crumb` and runs as
 - neither text uses a list whose items start with a bold label followed by a
   colon (`- **Label:** text`). A table header in bold is fine;
 - no heading in the README starts with an emoji, and the body has none;
-- no paragraph contains three or more of these words: delve, tapestry,
-  landscape, crucial, pivotal, robust, seamless, leverage, foster, vibrant,
-  comprehensive, streamline, elevate, unlock, journey, nuanced, intricate;
+- no paragraph contains three or more of these words, in any inflection:
+  in English delve, tapestry, testament, pivotal, crucial, vibrant, intricate,
+  meticulous, showcase, underscore, foster, multifaceted, robust, seamless,
+  leverage, landscape, quietly, steady, deliberate, dependable; in German
+  eintauchen, facettenreich, vielfältig, ganzheitlich, nahtlos,
+  maßgeschneidert, umfassend, entscheidend, essenziell, unverzichtbar,
+  spannend, beleuchten, Landschaft, Zusammenspiel, Meilenstein, wegweisend,
+  unterstreichen;
 - neither text ends with a closing paragraph that restates what it already
   said, or that offers a summary, a takeaway or an invitation to ask more;
 - sentence lengths vary: a text whose prose sentences all fall between 8 and
