@@ -121,15 +121,6 @@
         "suggestion": ""
       },
       {
-        "line": 28,
-        "col": 64,
-        "severity": "warning",
-        "rule": "AI-PHRASE",
-        "message": "“seamlessly” reads as machine prose. Empty intensifier. Say what actually happens.",
-        "excerpt": "…e in our stack, and it integrates seamlessly with",
-        "suggestion": ""
-      },
-      {
         "line": 29,
         "col": 10,
         "severity": "warning",

@@ -307,7 +307,10 @@ rule_sentence_uniform :: proc(r: ^Rules, lines: []Style_Line) {
 // their periods. Those of single letters (`e.g.`, `z. B.`, `d. h.`) need no
 // entry: a period after a single letter never ends a sentence.
 @(private = "file", rodata)
-ABBREVIATIONS := [?]string{"dr", "mr", "mrs", "ms", "prof", "st", "nr", "bzw", "usw", "ca", "etc", "vs"}
+SENTENCE_ABBREVIATIONS := [?]string {
+	"dr", "mr", "mrs", "ms", "prof", "st", "nr", "bzw", "usw", "ca", "etc", "vs",
+	"ggf", "vgl", "evtl", "inkl",
+}
 
 // abbreviated is true when the period at `dot` closes a single letter or a
 // known abbreviation: the letters right before it, back to the token start
@@ -322,7 +325,7 @@ abbreviated :: proc(src: []rune, token, dot: int) -> bool {
 	if n == 1 {
 		return true
 	}
-	outer: for a in ABBREVIATIONS {
+	outer: for a in SENTENCE_ABBREVIATIONS {
 		if len(a) != n {
 			continue
 		}

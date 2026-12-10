@@ -192,3 +192,25 @@ run_style_cases :: proc(t: ^testing.T, cases: []Style_Case) {
 		}
 	}
 }
+
+// German abbreviations whose period ends no sentence. Split there, the
+// twelve sentences would count eighteen.
+@(test)
+german_abbreviations_end_no_sentence :: proc(t: ^testing.T) {
+	text :: "Wir prüfen ggf. die Kosten der neuen Server im Team. " +
+		"Die Zahlen stehen im Bericht, vgl. die Tabelle auf Seite vier. " +
+		"Wir verschieben evtl. das Treffen mit dem Team auf Mai. " +
+		"Der Preis beträgt zehn Euro inkl. der Steuer für das Jahr. " +
+		"Das Team prüft ggf. auch die alten Verträge im Haus. " +
+		"Die Liste nennt evtl. noch weitere Räume im zweiten Stock. " +
+		"Das Team zieht die Dateien heute auf den neuen Server. " +
+		"Das Team zieht die Dateien morgen auf den alten Server. " +
+		"Das Team prüft die Dateien heute auf dem neuen Server. " +
+		"Das Team prüft die Dateien morgen auf dem alten Server. " +
+		"Das Team löscht die Dateien heute auf dem neuen Server. " +
+		"Das Team löscht die Dateien morgen auf dem alten Server.\n"
+	hits, message := rule_hits(t, text, "de", "STYLE-SENTENCE-UNIFORM")
+	defer delete(message)
+	testing.expect_value(t, hits, 1)
+	testing.expectf(t, strings.contains(message, "12 sentences"), "message %q does not count 12 sentences", message)
+}

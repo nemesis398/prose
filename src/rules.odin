@@ -4,6 +4,7 @@ import "core:fmt"
 import "core:mem"
 import "core:slice"
 import "core:strings"
+import "core:unicode"
 import "core:unicode/utf8"
 
 // The deterministic rules: dashes, emoji, German typography, spacing, quotes
@@ -42,14 +43,13 @@ AI_PHRASES_EN := [?]Phrase {
 	{"to sum up", "A note does not need a summary of itself."},
 	{"game-changer", "Marketing register."},
 	{"game changer", "Marketing register."},
-	{"seamless", "Empty intensifier. Say what actually happens."},
-	{"seamlessly", "Empty intensifier. Say what actually happens."},
+	{"game-changers", "Marketing register."},
+	{"game changers", "Marketing register."},
 	{"effortless", "Empty intensifier."},
 	{"effortlessly", "Empty intensifier."},
 	{"unlock the", "Marketing register."},
 	{"harness the power", "Marketing register."},
 	{"navigate the complex", "Marketing register."},
-	{"tapestry", "Marketing register."},
 	{"a testament to", "Marketing register."},
 	{"plays a crucial role", "Says nothing. Name the role."},
 	{"plays a vital role", "Says nothing. Name the role."},
@@ -77,6 +77,8 @@ AI_PHRASES_EN := [?]Phrase {
 	{"the single most", "Superlative padding."},
 	{"here's the smoking gun", "Staged reveal. Give the evidence."},
 	{"the one thing you need", "Clickbait register."},
+	{"it's not just", "Contrast framing. Say what it is."},
+	{"it is not just", "Contrast framing. Say what it is."},
 	{"this isn't about", "Contrast framing. Say what it is about."},
 	{"this is not about", "Contrast framing. Say what it is about."},
 }
@@ -94,14 +96,9 @@ AI_PHRASES_DE := [?]Phrase {
 	{"werfen wir einen blick", "Wegweiser, den niemand braucht."},
 	{"spielt eine entscheidende rolle", "Sagt nichts. Nenn die Rolle."},
 	{"spielt eine wichtige rolle", "Sagt nichts. Nenn die Rolle."},
-	{"gamechanger", "Werbesprache."},
 	{"revolutioniert", "Werbesprache."},
-	{"nahtlos", "Leere Verstärkung. Sag, was passiert."},
-	{"nahtlose", "Leere Verstärkung. Sag, was passiert."},
-	{"nahtlosem", "Leere Verstärkung. Sag, was passiert."},
-	{"nahtlosen", "Leere Verstärkung. Sag, was passiert."},
-	{"nahtloser", "Leere Verstärkung. Sag, was passiert."},
-	{"nahtloses", "Leere Verstärkung. Sag, was passiert."},
+	{"revolutionierte", "Werbesprache."},
+	{"revolutionieren", "Werbesprache."},
 	{"leistungsstark und flexibel", "Leeres Adjektivpaar."},
 	{"schnell und effizient", "Leeres Adjektivpaar."},
 	{"dient als", "Aufgeblähte Kopula. Schreib \"ist\"."},
@@ -147,7 +144,7 @@ AI_VOCAB_EN := [?]string {
 	"meticulous", "showcas", "underscor", "foster", "multifaceted", "garner",
 	"bolster", "enduring", "landscape", "quietly", "steady", "deliberate",
 	"dependable", "seamless", "robust", "leverag", "nestled", "profound", "realm",
-	"embark",
+	"embark", "powerful", "comprehensive", "vital",
 }
 
 @(rodata)
@@ -156,6 +153,7 @@ AI_VOCAB_DE := [?]string {
 	"maßgeschneidert", "umfassend", "entscheidend", "essenziell", "unverzichtbar",
 	"spannend", "beleucht", "landschaft", "zusammenspiel", "meilenstein",
 	"wegweisend", "bahnbrechend", "unterstreich", "robust", "gamechanger",
+	"umfangreich", "leistungsstark",
 }
 
 // Leftovers of a chat interface in pasted text, matched in the raw text,
@@ -982,8 +980,8 @@ rule_phrasing :: proc(r: ^Rules) {
 	lowered := py_lower(r.src, a)
 	defer delete(lowered, a)
 
-	// A shorter phrase matches inside a longer one ("seamless" inside
-	// "seamlessly"), so the longest hit at each position wins, the first
+	// A shorter phrase matches inside a longer one ("in der heutigen" inside
+	// "in der heutigen schnelllebigen"), so the longest hit at each position wins, the first
 	// listed among equals.
 	Hit :: struct {
 		length: int,
@@ -1438,7 +1436,7 @@ rule_de_in_year :: proc(r: ^Rules, lowered: []rune) {
 		if !century || !('0' <= y[2] && y[2] <= '9') || !('0' <= y[3] && y[3] <= '9') || !word_boundary(lowered, q + 4) {
 			continue
 		}
-		if lang_at(r, p) != "de" {
+		if lang_at(r, p) != "de" || quantity_follows(r.src, lowered, q + 4) {
 			continue
 		}
 		year := utf8.runes_to_string(r.src[q:q + 4], r.allocator)
@@ -1453,6 +1451,55 @@ rule_de_in_year :: proc(r: ^Rules, lowered: []rune) {
 			q + 4 - p,
 		)
 	}
+}
+
+// Units after a number, lower case. "in 2000 m Höhe" counts meters, not years.
+@(private = "file", rodata)
+UNITS := [?]string {
+	"m", "km", "cm", "mm", "kg", "g", "mg", "t", "l", "ml", "h", "min", "s", "ms",
+	"kb", "mb", "gb", "tb", "w", "kw", "kwh", "v", "hz", "khz", "mhz", "ghz", "px",
+}
+
+// quantity_follows is true when the word after the number that ends at `k`
+// makes it a quantity: a capitalized noun ("in 1999 Fällen"), a unit
+// ("in 2000 m") or a sign such as `%` or `€`.
+@(private = "file")
+quantity_follows :: proc(src, lowered: []rune, k: int) -> bool {
+	k := k
+	for k < len(src) && is_py_space(src[k]) {
+		k += 1
+	}
+	if k >= len(src) {
+		return false
+	}
+	switch src[k] {
+	case '%', '\u20ac', '$', '\u00b0':
+		return true
+	}
+	if unicode.is_upper(src[k]) {
+		return true
+	}
+	end := k
+	for end < len(src) && unicode.is_letter(src[end]) {
+		end += 1
+	}
+	if end < len(src) && is_py_word(src[end]) {
+		return false
+	}
+	outer: for u in UNITS {
+		if utf8.rune_count_in_string(u) != end - k {
+			continue
+		}
+		j := k
+		for c in u {
+			if lowered[j] != c {
+				continue outer
+			}
+			j += 1
+		}
+		return true
+	}
+	return false
 }
 
 // py_lower lowercases `src` as far as Python's `str.lower()` matters to the

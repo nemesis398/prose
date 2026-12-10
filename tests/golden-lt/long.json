@@ -94,30 +94,12 @@
         "suggestion": ""
       },
       {
-        "line": 80,
-        "col": 95,
-        "severity": "warning",
-        "rule": "AI-PHRASE",
-        "message": "“seamless” reads as machine prose. Empty intensifier. Say what actually happens.",
-        "excerpt": "…r. It's worth noting that this is seamless.",
-        "suggestion": ""
-      },
-      {
         "line": 84,
         "col": 73,
         "severity": "warning",
         "rule": "AI-PHRASE",
         "message": "“It's worth noting” reads as machine prose. If it is worth noting, note it without the preamble.",
         "excerpt": "…ary when the disk is nearly full. It's worth noting that this is seamless.",
-        "suggestion": ""
-      },
-      {
-        "line": 84,
-        "col": 104,
-        "severity": "warning",
-        "rule": "AI-PHRASE",
-        "message": "“seamless” reads as machine prose. Empty intensifier. Say what actually happens.",
-        "excerpt": "…l. It's worth noting that this is seamless.",
         "suggestion": ""
       },
       {
@@ -238,15 +220,6 @@
         "suggestion": ""
       },
       {
-        "line": 121,
-        "col": 105,
-        "severity": "warning",
-        "rule": "AI-PHRASE",
-        "message": "“seamless” reads as machine prose. Empty intensifier. Say what actually happens.",
-        "excerpt": "…d. It's worth noting that this is seamless.",
-        "suggestion": ""
-      },
-      {
         "line": 124,
         "col": 28,
         "severity": "warning",
@@ -343,15 +316,6 @@
         "rule": "AI-PHRASE",
         "message": "“It's worth noting” reads as machine prose. If it is worth noting, note it without the preamble.",
         "excerpt": "…failed requests on every restart. It's worth noting that this is seamless.",
-        "suggestion": ""
-      },
-      {
-        "line": 179,
-        "col": 96,
-        "severity": "warning",
-        "rule": "AI-PHRASE",
-        "message": "“seamless” reads as machine prose. Empty intensifier. Say what actually happens.",
-        "excerpt": "…t. It's worth noting that this is seamless.",
         "suggestion": ""
       },
       {
@@ -550,15 +514,6 @@
         "rule": "AI-PHRASE",
         "message": "“It's worth noting” reads as machine prose. If it is worth noting, note it without the preamble.",
         "excerpt": "…entries for each new connection. It's worth noting that this is seamless.",
-        "suggestion": ""
-      },
-      {
-        "line": 275,
-        "col": 105,
-        "severity": "warning",
-        "rule": "AI-PHRASE",
-        "message": "“seamless” reads as machine prose. Empty intensifier. Say what actually happens.",
-        "excerpt": "…n. It's worth noting that this is seamless.",
         "suggestion": ""
       },
       {
@@ -856,15 +811,6 @@
         "rule": "AI-PHRASE",
         "message": "“It's worth noting” reads as machine prose. If it is worth noting, note it without the preamble.",
         "excerpt": "…ng events if the file is missing. It's worth noting that this is seamless.",
-        "suggestion": ""
-      },
-      {
-        "line": 443,
-        "col": 101,
-        "severity": "warning",
-        "rule": "AI-PHRASE",
-        "message": "“seamless” reads as machine prose. Empty intensifier. Say what actually happens.",
-        "excerpt": "…g. It's worth noting that this is seamless.",
         "suggestion": ""
       },
       {

@@ -50,15 +50,6 @@
       },
       {
         "line": 30,
-        "col": 43,
-        "severity": "warning",
-        "rule": "AI-PHRASE",
-        "message": "“seamless” reads as machine prose. Empty intensifier. Say what actually happens.",
-        "excerpt": "…ne with a number 5GB and the word seamless, plus a stray space , here.",
-        "suggestion": ""
-      },
-      {
-        "line": 30,
         "col": 71,
         "severity": "error",
         "rule": "SPACE-BEFORE-PUNCT",

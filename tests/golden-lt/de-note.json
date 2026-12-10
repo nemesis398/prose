@@ -302,15 +302,6 @@
       },
       {
         "line": 21,
-        "col": 9,
-        "severity": "warning",
-        "rule": "AI-PHRASE",
-        "message": "“nahtlos” reads as machine prose. Leere Verstärkung. Sag, was passiert.",
-        "excerpt": "Sitzung nahtlos verlief und die Zahlen leistungss…",
-        "suggestion": ""
-      },
-      {
-        "line": 21,
         "col": 40,
         "severity": "warning",
         "rule": "AI-PHRASE",

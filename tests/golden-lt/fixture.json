@@ -121,15 +121,6 @@
         "suggestion": ""
       },
       {
-        "line": 17,
-        "col": 48,
-        "severity": "warning",
-        "rule": "AI-PHRASE",
-        "message": "“nahtlos” reads as machine prose. Leere Verstärkung. Sag, was passiert.",
-        "excerpt": "…ation Zeit kostet. Die Lösung ist nahtlos in den Alltag",
-        "suggestion": ""
-      },
-      {
         "line": 18,
         "col": 41,
         "severity": "warning",

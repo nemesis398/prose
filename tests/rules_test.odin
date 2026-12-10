@@ -133,15 +133,15 @@ SNIPPETS := [?]Snippet {
 	},
 	// Python's lower() turns the Kelvin sign into k. It turns the dotted
 	// capital I into two code points, which made the reference report
-	// "eamless" one column late; the port keeps offsets aligned, so this
+	// "ffortless" one column late; the port keeps offsets aligned, so this
 	// expectation is the reference's corrected by hand.
 	{
 		lang = "en",
-		text = "the \u212aey takeaway and \u0130 seamless",
+		text = "the \u212aey takeaway and \u0130 effortless",
 		note = "language: en",
 		want = {
-			{1, 1, .Warning, "AI-PHRASE", "“the \u212aey takeaway” reads as machine prose. If the point is the point, just make it.", "the \u212aey takeaway and \u0130 seamless", ""},
-			{1, 24, .Warning, "AI-PHRASE", "“seamless” reads as machine prose. Empty intensifier. Say what actually happens.", "the \u212aey takeaway and \u0130 seamless", ""},
+			{1, 1, .Warning, "AI-PHRASE", "“the \u212aey takeaway” reads as machine prose. If the point is the point, just make it.", "the \u212aey takeaway and \u0130 effortless", ""},
+			{1, 24, .Warning, "AI-PHRASE", "“effortless” reads as machine prose. Empty intensifier.", "the \u212aey takeaway and \u0130 effortless", ""},
 		},
 	},
 	// Four digits before the comma, four after it, or a word character in
@@ -207,12 +207,12 @@ SNIPPETS := [?]Snippet {
 	// source is kept in the message.
 	{
 		lang = "en",
-		text = "This is seamlessly done, seamless too. Delve into it.",
+		text = "This is effortlessly done, effortless too. Delve into it.",
 		note = "language: en",
 		want = {
-			{1, 9, .Warning, "AI-PHRASE", "“seamlessly” reads as machine prose. Empty intensifier. Say what actually happens.", "This is seamlessly done, seamless too. Delve into it…", ""},
-			{1, 26, .Warning, "AI-PHRASE", "“seamless” reads as machine prose. Empty intensifier. Say what actually happens.", "This is seamlessly done, seamless too. Delve into it.", ""},
-			{1, 40, .Warning, "AI-PHRASE", "“Delve into” reads as machine prose. Register mismatch with the rest of your notes.", "…is seamlessly done, seamless too. Delve into it.", ""},
+			{1, 9, .Warning, "AI-PHRASE", "“effortlessly” reads as machine prose. Empty intensifier.", "This is effortlessly done, effortless too. Delve into…", ""},
+			{1, 28, .Warning, "AI-PHRASE", "“effortless” reads as machine prose. Empty intensifier.", "This is effortlessly done, effortless too. Delve into it.", ""},
+			{1, 44, .Warning, "AI-PHRASE", "“Delve into” reads as machine prose. Register mismatch with the rest of your notes.", "…ffortlessly done, effortless too. Delve into it.", ""},
 		},
 	},
 	// The first two connectives pass; the third and later are reported.
@@ -305,7 +305,7 @@ findings_sort_by_line_col_and_rule_stably :: proc(t: ^testing.T) {
 // answer is the bug.
 @(test)
 a_phrase_after_a_dotted_capital_i_keeps_its_column :: proc(t: ^testing.T) {
-	text := "\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130 nahtlos"
+	text := "\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130 revolutioniert"
 	result, err := prose.check_text(text, {lang = "de"})
 	defer prose.file_result_destroy(&result)
 	testing.expect_value(t, err.message, "")
@@ -316,7 +316,7 @@ a_phrase_after_a_dotted_capital_i_keeps_its_column :: proc(t: ^testing.T) {
 	testing.expect_value(t, f.rule, "AI-PHRASE")
 	testing.expect_value(t, f.line, 1)
 	testing.expect_value(t, f.col, 11)
-	testing.expect_value(t, f.message, "\u201cnahtlos\u201d reads as machine prose. Leere Verstärkung. Sag, was passiert.")
+	testing.expect_value(t, f.message, "\u201crevolutioniert\u201d reads as machine prose. Werbesprache.")
 	testing.expect_value(t, f.excerpt, text)
 }
 
@@ -500,6 +500,32 @@ RULE_CASES := [?]Rule_Case {
 	{"en", "It is not X, it is not Y, it is Z.", "AI-PAIR", 1, 1, .Warning},
 	{"en", "This isn't about speed. It's about trust.", "AI-PHRASE", 1, 1, .Warning},
 	{"en", "This isn't about speed, it's about trust.", "AI-PHRASE", 0, 0, .Warning},
+	// A contrast split over two sentences is a phrase; in one sentence it is a pair, reported once.
+	{"en", "It's not just a tool. It's a teammate.", "AI-PHRASE", 1, 1, .Warning},
+	{"en", "It is not just a tool. It is a teammate.", "AI-PHRASE", 1, 1, .Warning},
+	{"en", "It’s not just a tool. It’s a teammate.", "AI-PHRASE", 1, 1, .Warning},
+	{"en", "It's not just a tool, it's a teammate.", "AI-PHRASE", 0, 0, .Warning},
+	{"en", "It is not just a tool, it is a teammate.", "AI-PHRASE", 0, 0, .Warning},
+	{"en", "It’s not just a tool, it’s a teammate.", "AI-PHRASE", 0, 0, .Warning},
+	{"en", "It is not just a tool, it is a teammate.", "AI-PAIR", 1, 1, .Warning},
+	// A word on the vocabulary list belongs to AI-VOCAB alone.
+	{"en", "A seamless tapestry, seamlessly woven.", "AI-PHRASE", 0, 0, .Warning},
+	{"de", "Ein nahtloser Gamechanger, nahtlos und gut.", "AI-PHRASE", 0, 0, .Warning},
+	{"en", "The seamless, pivotal tapestry.", "AI-PHRASE", 0, 0, .Warning},
+	{"en", "The seamless, pivotal tapestry.", "AI-VOCAB", 1, 5, .Warning},
+	{"en", "A powerful, comprehensive and vital plan.", "AI-VOCAB", 1, 3, .Warning},
+	{"de", "Ein umfangreiches, leistungsstarkes und spannendes Paket.", "AI-VOCAB", 1, 5, .Warning},
+	// Inflected forms a whole-word match would miss.
+	{"de", "Das revolutionierte alles.", "AI-PHRASE", 1, 5, .Warning},
+	{"de", "Wir revolutionieren alles.", "AI-PHRASE", 1, 5, .Warning},
+	{"en", "These are game-changers.", "AI-PHRASE", 1, 11, .Warning},
+	{"en", "These are game changers.", "AI-PHRASE", 1, 11, .Warning},
+	// A capitalized noun or a unit after the number makes it a quantity, not a year.
+	{"de", "Wir wohnen in 2000 Metern Höhe.", "DE-IN-YEAR", 0, 0, .Warning},
+	{"de", "Das gilt in 1999 Fällen.", "DE-IN-YEAR", 0, 0, .Warning},
+	{"de", "Die Hütte liegt in 2000 m Höhe.", "DE-IN-YEAR", 0, 0, .Warning},
+	{"de", "Die Strecke endet in 2000 km Entfernung.", "DE-IN-YEAR", 0, 0, .Warning},
+	{"de", "Wir sagten, in 2025 haben wir Zeit.", "DE-IN-YEAR", 1, 13, .Warning},
 }
 // odinfmt: enable
 

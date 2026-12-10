@@ -26,8 +26,6 @@ fixture.md
              → drop it, or replace with a real logical link
       16:49  warning  AI-PHRASE              “Es ist wichtig zu beachten” reads as machine prose. Vorgeplänkel. Die Tatsache reicht.
              …ie Kollegen kommen damit zurecht. Es ist wichtig zu beachten,
-      17:48  warning  AI-PHRASE              “nahtlos” reads as machine prose. Leere Verstärkung. Sag, was passiert.
-             …ation Zeit kostet. Die Lösung ist nahtlos in den Alltag
       18:41  error    SPACE-BEFORE-PUNCT     Space before punctuation.
              …ierbar. Wir prüfen das noch einmal , bevor wir umstellen. Der Bereich
              → ,
@@ -76,5 +74,5 @@ fixture.md
        52:3  note     EMOJI-LEGEND           🖥️ appears 3× in body text, so it reads as a legend rather than decoration. Left alone.
              - 🖥️ Am Rechner, praktische Übung im L…
              → no action unless you meant it as decoration
-  6 error(s), 18 warning(s), 3 note(s)
+  6 error(s), 17 warning(s), 3 note(s)
 
