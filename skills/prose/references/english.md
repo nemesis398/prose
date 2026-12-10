@@ -96,12 +96,14 @@ good    I sent you some information and two pieces of advice.
 
 ### Tense and preposition
 
-- **Duration takes `for`.** `I have had it for two years`; `since two years`
-  is German. `since` only marks a starting point: `since 2024`.
-- **A deadline takes `by`.** `Send it by Friday` means the deadline. `until
-  Friday` means the activity continues up to then.
-- **A finished past event takes the simple past.** `I saw him yesterday`. German
-  merges this with `I have seen him`, and English keeps the two apart.
+Duration takes `for`: `I have had it for two years`, where `since two years`
+is German. `since` only marks a starting point, as in `since 2024`.
+
+A deadline takes `by`. `Send it by Friday` names the deadline; `until Friday`
+means the activity continues up to then.
+
+A finished past event takes the simple past: `I saw him yesterday`. German
+merges this with `I have seen him`, and English keeps the two apart.
 
 ```text
 English                  German-shaped
@@ -127,9 +129,10 @@ SKILL.md; this is the checklist.
 
 **Antithesis padding.** `It's not just X, it's Y`. `This isn't about A, it's
 about B`. `Not only fast but cheap`. It sounds like insight and carries none.
-State the thing. `AI-PAIR` finds the pair when its halves sit in one sentence,
-however far apart, and `AI-PHRASE` finds the reversed form,
-`rather than merely`.
+State the thing. `AI-PAIR` finds the pair when its halves sit within 15 words
+of each other in one sentence. `AI-PHRASE` catches `rather than merely`.
+Wikipedia's reversed contrast, `Rather than X, Y`, is caught by no rule, so
+watch for it yourself.
 
 **Throat-clearing.** `It's worth noting that`, `It's important to understand`,
 `In today's landscape`, `When it comes to`. Delete the opener, keep the fact.

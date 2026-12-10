@@ -1,8 +1,9 @@
 # Deutsch
 
 This file holds the rules that generated German actually breaks, and leaves
-the rest of the grammar to the grammar books. LanguageTool catches a good share of them, which is why the
-checker exists, but it misses compounds and register almost entirely.
+the rest of the grammar to the grammar books. LanguageTool catches a good
+share of them, which is why the checker exists, but it misses compounds and
+register almost entirely.
 
 ## Komma
 
@@ -20,7 +21,7 @@ Wenn das Backup durchläuft, ist alles gut.
 ```
 
 **No comma before `und` or `oder` in a list.** The English serial comma does
-not exist here, and it marks a text as translated.
+not exist here, and it is a sign of translation.
 
 ```text
 falsch   Äpfel, Birnen, und Bananen
@@ -216,6 +217,11 @@ expert or the study, or drop the claim.
 `vielfältig`. Replace with the number. Three such words in one paragraph are
 what `AI-VOCAB` counts.
 
+**Synonymwechsel.** `das Tool … die Anwendung … die Lösung`. School teaches
+synonym rotation as good style in the Aufsatz, which makes it hard to unlearn.
+A note repeats the noun: a reader who meets `die Anwendung` after `das Tool`
+looks for a second program.
+
 ## Lehnübersetzungen
 
 English idioms translated word for word. Each reads as German at a glance and
@@ -246,7 +252,7 @@ press release.
 
 The spaced en dash stays at roughly one per 200 words, as SKILL.md sets it.
 The German Wikipedia counts frequent Gedankenstriche only as a soft sign, and
-the evidence for a tighter cap is thin, so the budget stays where it is.
+the evidence for a tighter cap is thin.
 
 ## Register
 

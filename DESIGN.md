@@ -27,8 +27,8 @@ underlying tic, which is structural.
 
 **Dash policy, per language.** German keeps ` – ` capped at roughly one per 200
 words, because it is correct German and it is how the author writes; the cap
-targets the habit and leaves the character alone. English restructures. `—` is zero everywhere.
-Ranges keep the unspaced en dash in both.
+targets the habit and leaves the character alone. English restructures. `—`
+is zero everywhere. Ranges keep the unspaced en dash in both.
 
 **Emoji label headings in vault notes.** Derived from the vault rather than
 assumed: leading the heading, one per heading, semantically literal, only on

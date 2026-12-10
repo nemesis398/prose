@@ -91,15 +91,10 @@ Fix every `error`. Read every `warning` and decide, because some of them are
 judgment calls the checker leaves open on purpose. Then run it again, and
 report what the final run said instead of asserting the text is clean.
 
-Most rule names explain themselves, and a few need a word. `AI-ARTIFACT` is an
-error and reads the raw text, links included: it finds what a chat tool left
-behind, such as `utm_source=chatgpt.com` or `oaicite`. `AI-PHRASE`, `AI-PAIR`
-(a contrast split across one sentence, `not only … but`), `AI-VOCAB` (three or
-more listed words in one paragraph), `CHAT-RESIDUE` and `DE-IN-YEAR` are
-warnings; a real mail may well end with `let me know if`. A `note` is a style
-measurement: `STYLE-SENTENCE-UNIFORM`, `STYLE-LIST-LABELS` and
-`DE-HEADING-CASE`. Notes never fail a run, even under `--strict`. Read each one
-and weigh it against the text in front of you.
+`AI-ARTIFACT` is an error. `AI-PHRASE`, `AI-PAIR`, `AI-VOCAB`, `CHAT-RESIDUE`
+and `DE-IN-YEAR` are warnings. `STYLE-SENTENCE-UNIFORM`, `STYLE-LIST-LABELS`
+and `DE-HEADING-CASE` are notes, style measurements that never fail a run, even
+under `--strict`. Read each one and weigh it against the text in front of you.
 
 One error is not about the text at all. `LT-CHUNK-FAILED` means part of the
 document was never checked, usually a rate limit or a network problem. Re-run
@@ -121,7 +116,8 @@ same shape, so a clean run is where the reading starts.
 **The em dash `—` is never correct here**, in either language, in headings, in
 tables, in commit messages, in comments. Readers take it as a sign of generated
 text, and for Claude they are right: when The Economist counted em dashes,
-Claude was the one current model that used more of them than human writers do.
+Claude was the one current model that used more of them than professional
+writers do.
 
 **German keeps the spaced en dash ` – `.** It is the correct Gedankenstrich,
 and careful German writers already use it. It is capped at roughly one per 200
@@ -131,13 +127,13 @@ reaching for the same move every third sentence, so the dash stops being a
 device and becomes the default rhythm.
 
 **English restructures**, and the period is only one way to do it. Reach for a
-semicolon, a parenthesis, a colon or a subordinate clause just as often. Prose made of periods and commas alone, in sentences of 8 to 20
-words, is what a model writes once its dashes are taken away; that is the 2026
-pattern, and `STYLE-SENTENCE-UNIFORM` notes it.
+semicolon, a parenthesis, a colon or a subordinate clause just as often. Prose
+made of periods and commas alone, in sentences of 8 to 20 words, is what a
+model writes once its dashes are taken away; that is the 2026 pattern, and
+`STYLE-SENTENCE-UNIFORM` notes it.
 
 ```text
 bad     Umami runs locally — no data protection agreement needed.
-good    Umami runs locally, so no data protection agreement is needed.
 good    Umami runs locally; it needs no data protection agreement.
 good    Because Umami runs locally, it needs no data protection agreement.
 
@@ -154,9 +150,6 @@ Emoji label headings in vault notes and appear nowhere else. READMEs,
 documentation and anything published get none: the English and the German
 Wikipedia both list emoji headings as a sign of generated text, and the readers
 of a published page apply that list.
-
-In a note, an emoji works as a landmark the eye finds while scrolling.
-Generated text scatters them as decoration, and these rules keep the two apart.
 
 - One per heading, as the first character, single space after.
 - Literal, matched to the content. `🍪` for the cookie banner, `🐞` for error
@@ -196,10 +189,8 @@ Backup Plan.md                          filename, Title Case
 ## 🧪 Open: none of this is restore-tested
 ```
 
-German capitalizes nouns anyway, so a German heading mostly goes wrong when it
-copies English Title Case: `Die 5 Besten Tipps Für Mehr Zeit`.
-`DE-HEADING-CASE` notes a capitalized article, conjunction or preposition after
-the first word.
+German headings that copy English Title Case are in `references/german.md`,
+under Lehnübersetzungen.
 
 The English rule stays out of the checker. Telling a wrongly capitalized
 heading from a run of proper nouns needs judgment the checker does not have,
@@ -258,8 +249,8 @@ in generated articles. These are the current ones, as of October 2026:
 | --- | --- | --- |
 | Puffed-up significance | `marks a pivotal moment for the project` | `markiert einen Meilenstein für das Projekt` |
 | Copula avoidance | `The file serves as a cache.` | `Die Datei dient als Cache.` |
-| Vague attribution | `Experts agree that backups matter.` | `Experten sind sich einig, dass Backups zählen.` |
-| Vague connection | `This reflects broader trends in hosting.` | `Das steht im Kontext größerer Entwicklungen.` |
+| Vague attribution | `Experts agree that backups matter.` | `Experten sind sich einig, dass Backups wichtig sind.` |
+| Vague connection | `He was connected with the university.` | `Er war mit der Universität verbunden.` |
 | Trailing participle clause | `The job runs nightly, ensuring fresh data.` | `Der Job läuft nachts, wodurch die Daten aktuell bleiben.` |
 | Hedging about sources | `Based on available information, it shipped in 2019.` | `Nach verfügbaren Informationen erschien es 2019.` |
 | Reversed contrast | `Rather than a library, it is a framework.` | `Statt einer Bibliothek ist es ein Framework.` |
@@ -268,11 +259,9 @@ in generated articles. These are the current ones, as of October 2026:
 | Synonym rotation | `the tool … the utility … the solution` | `das Tool … die Anwendung … die Lösung` |
 
 Each has a plain repair. Write `is` where the copula fits, name the source or
-drop the claim, say how two things connect or leave the connection out, and end
-where the facts end. Synonym rotation is hard to unlearn for German writers,
-because school teaches it as good style in the Aufsatz. A note repeats the
-noun: a reader who meets `die Anwendung` after `das Tool` looks for a second
-program.
+drop the claim, say how two things connect (`taught at` for `connected
+with`) or leave the connection out, repeat the noun, and end where the facts
+end.
 
 The same goes for the shape of a note: terse, decision-first, tables for
 comparisons, bold on the decision itself, `→` for something superseded. Do not
@@ -280,11 +269,10 @@ inflate a note into an essay.
 
 ## Your own tics
 
-As of Claude Opus 5, December 2026. Graphite's study of AI tells and slhck's
-notes on Claude's prose name these, and a reader who knows Claude spots them
-before any dash:
+As of Claude Opus 5, December 2026. Graphite's per-model counts and slhck.info's
+notes on Claude's prose name these:
 
-- `deliberate` and `steady` as praise for anything at all
+- `deliberate` and `steady`
 - `what comes next`, `rather than merely`, `every single`, `matters more than`
   and `the single most`
 - `less like a X and more like a Y`
