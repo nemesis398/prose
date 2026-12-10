@@ -292,14 +292,23 @@ golden_lt_matches :: proc(
 	backend: prose.Backend,
 	words: prose.Word_Set,
 ) -> bool {
+	md := read_corpus(name)
+	defer delete(md)
+	if update_golden() {
+		result, cerr := prose.check_text(md, {lang = "auto", use_lt = true, picky = picky, backend = backend, words = words})
+		defer prose.file_result_destroy(&result)
+		defer delete(cerr.message)
+		if !testing.expectf(t, cerr.message == "", "%s: error %q", name, cerr.message) {
+			return false
+		}
+		return write_golden(t, golden, name, result)
+	}
 	note, want, value, ok := load_golden(t, golden)
 	defer json.destroy_value(value)
 	defer delete(want)
 	if !ok {
 		return false
 	}
-	md := read_corpus(name)
-	defer delete(md)
 	before := fake_lt_requests(fake)
 	result, cerr := prose.check_text(md, {lang = "auto", use_lt = true, picky = picky, backend = backend, words = words})
 	defer prose.file_result_destroy(&result)
