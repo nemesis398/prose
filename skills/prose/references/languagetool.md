@@ -209,8 +209,8 @@ corrupt results if assumed the other way.
 
 **Offsets are UTF-16 code units, not code points.** LanguageTool runs on the
 JVM. Every emoji before a finding shifts its reported position by one, and the
-error accumulates down the document. In notes where headings are labeled
-with emoji this is not a corner case, it is every file. The checker converts
+error accumulates down the document. In notes whose headings carry emoji
+labels, that affects every file. The checker converts
 with `utf16_prefix` and `utf16_to_codepoint`.
 
 **`interpretAs` does not shift offsets.** When the `data` parameter is used,
