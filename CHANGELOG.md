@@ -4,6 +4,48 @@ All notable changes to prose are listed here. The format follows [Keep a
 Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `AI-PAIR` reports a contrast split across one sentence: `not only … but`,
+  `it's not … it's`, `nicht nur … sondern` and `es geht nicht … sondern`, when
+  the two halves stand at most 15 words apart.
+- `AI-VOCAB` reports a paragraph that holds three or more words from its
+  language's list of words models overuse, and names them.
+- `CHAT-RESIDUE` reports leftovers of a chat, such as `let me know if` or
+  `ich hoffe, das hilft`, as a warning, so a real mail still passes.
+- `AI-ARTIFACT` reports what a chat tool leaves in links and citations
+  (`utm_source=chatgpt.com`, `oaicite`, `turn0search`) as an error. It reads
+  the raw text, markup included.
+- `DE-IN-YEAR` reports `in 2025` in German prose.
+- Three style measurements at `note` severity: `STYLE-SENTENCE-UNIFORM`,
+  `STYLE-LIST-LABELS` and `DE-HEADING-CASE`. A note never fails a run, even
+  with `--strict`.
+- `PROSE_UPDATE_GOLDEN=1 make test-odin` rewrites the golden files from the
+  current checker, and the diff in git is the review.
+- An eval, `evals/compose-from-scratch`, has the skill write a German note and
+  an English README section from nothing.
+- The skill has a section on Claude's own tics, dated December 2026, and one on
+  what is not a tell.
+
+### Changed
+
+- `AI-PHRASE` knows more English and German phrases, among them `serves as a`,
+  `experts agree`, `dient als` and `macht Sinn`.
+- Emoji headings belong to vault notes only. READMEs, docs and anything
+  published get none.
+- The skill teaches the current Wikipedia patterns with an English and a German
+  example each, and varied punctuation as the way out of the em dash. The
+  German reference adds calques, the elevated register and the reason for the
+  Gedankenstrich budget.
+- The skill's own text drops the contrast lines and tic words it warns about.
+
+### Fixed
+
+- Phrase matching reads the typographic apostrophe `’` as `'`, so `It’s not
+  just` is found like `It's not just`.
+
 ## [0.1.2] - 2026-11-23
 
 ### Added
