@@ -1,0 +1,1 @@
+{"version": 1, "gate": ["d=$(mktemp -d) && ln -s /usr/lib64/libcurl.so.4 \"$d/libcurl.so\" && ln -s /usr/lib64/libz.so.1 \"$d/libz.so\" && export LIBRARY_PATH=\"$d\" && make test-odin test-install", "d=$(mktemp -d) && ln -s /usr/lib64/libcurl.so.4 \"$d/libcurl.so\" && ln -s /usr/lib64/libz.so.1 \"$d/libz.so\" && export LIBRARY_PATH=\"$d\" && make build doccheck"]}
